@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\AuditLog;
+use Illuminate\Database\Eloquent\Model;
+
+/** Registro de auditoria: quem fez o quê, onde e quando. */
+class Audit
+{
+    /**
+     * @param  int|false|null  $organizationId  false = organização atual; null = nenhuma (evento fora de organização)
+     * @param  int|false|null  $userId  false = usuário logado; null = nenhum
+     */
+    public static function log(string $action, ?Model $subject = null, array $meta = [], int|false|null $organizationId = false, int|false|null $userId = false): AuditLog
+    {
+        $req = request();
+
+        return AuditLog::create([
+            'organization_id' => $organizationId === false ? app(Tenancy::class)->id() : $organizationId,
+            'user_id' => $userId === false ? auth()->id() : $userId,
+            'action' => $action,
+            'subject_type' => $subject ? class_basename($subject) : null,
+            'subject_id' => $subject?->getKey(),
+            'meta' => $meta ?: null,
+            'ip' => $req?->ip(),
+            'user_agent' => $req ? mb_substr((string) $req->userAgent(), 0, 255) : null,
+        ]);
+    }
+
+    /** Texto legível de cada ação, usado nas telas de auditoria. */
+    public const ROTULOS = [
+        'auth.login' => 'Entrou no sistema',
+        'auth.logout' => 'Saiu do sistema',
+        'auth.failed' => 'Tentativa de login recusada',
+        'auth.lockout' => 'Login bloqueado por excesso de tentativas',
+        'auth.registered' => 'Criou a conta',
+        'auth.verified' => 'Confirmou o e-mail',
+        'auth.password_reset' => 'Redefiniu a senha pelo e-mail',
+        'account.password_changed' => 'Alterou a senha',
+        'account.profile_updated' => 'Atualizou o perfil',
+        'account.sessions_revoked' => 'Encerrou sessões em outros aparelhos',
+        'account.session_revoked' => 'Encerrou uma sessão',
+        'account.deleted' => 'Excluiu a conta',
+        'organization.created' => 'Criou a organização',
+        'organization.updated' => 'Atualizou a organização',
+        'organization.switched' => 'Trocou de organização',
+        'member.invited' => 'Convidou um membro',
+        'member.invitation_revoked' => 'Cancelou um convite',
+        'member.joined' => 'Entrou na organização',
+        'member.role_changed' => 'Alterou o papel de um membro',
+        'member.removed' => 'Removeu um membro',
+        'member.left' => 'Saiu da organização',
+        'admin.user_suspended' => 'Suspendeu um usuário',
+        'admin.user_reactivated' => 'Reativou um usuário',
+    ];
+}

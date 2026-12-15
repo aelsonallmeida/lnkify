@@ -1,0 +1,59 @@
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
+import { OrgSwitcher } from '@/components/org-switcher';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { useCan } from '@/hooks/use-can';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { Bell, Building2, History, LayoutDashboard, ShieldCheck, UserCog, Users } from 'lucide-react';
+import AppLogo from './app-logo';
+
+/** Menu lateral: só mostra o que existe e o que o usuário pode acessar. */
+export function AppSidebar() {
+    const { auth } = usePage<SharedData>().props;
+    const can = useCan();
+
+    const geral: NavItem[] = [
+        { title: 'Visão geral', url: route('dashboard'), icon: LayoutDashboard },
+        { title: 'Notificações', url: route('notifications.index'), icon: Bell },
+    ];
+    const organizacao: NavItem[] = [
+        ...(can('members.view') ? [{ title: 'Equipe', url: route('members.index'), icon: Users }] : []),
+        { title: 'Organização', url: route('organization.edit'), icon: Building2 },
+        ...(can('audit.view') ? [{ title: 'Auditoria', url: route('audit.index'), icon: History }] : []),
+    ];
+    const admin: NavItem[] = auth.user.is_super_admin
+        ? [
+              { title: 'Painel master', url: route('admin.dashboard'), icon: ShieldCheck },
+              { title: 'Usuários', url: route('admin.users'), icon: UserCog },
+              { title: 'Auditoria global', url: route('admin.audit'), icon: History },
+          ]
+        : [];
+
+    return (
+        <Sidebar collapsible="icon" variant="inset">
+            <SidebarHeader className="gap-3">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="lg" asChild>
+                            <Link href={route('dashboard')} prefetch>
+                                <AppLogo />
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+                <OrgSwitcher />
+            </SidebarHeader>
+
+            <SidebarContent className="gap-4 pt-2">
+                <NavMain items={geral} label="Geral" />
+                <NavMain items={organizacao} label="Organização" />
+                <NavMain items={admin} label="Plataforma" />
+            </SidebarContent>
+
+            <SidebarFooter>
+                <NavUser />
+            </SidebarFooter>
+        </Sidebar>
+    );
+}

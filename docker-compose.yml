@@ -1,0 +1,51 @@
+# Produção no VPS:  cp .env.producao.exemplo .env  →  edite  →  docker compose up -d --build
+services:
+  app:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    restart: unless-stopped
+    env_file: .env
+    volumes: [storage:/var/www/html/storage]
+    depends_on: [db, redis]
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { APP_DOMAIN: "${APP_DOMAIN}" }
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+
+  queue:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan queue:work --tries=3 --max-time=3600
+    volumes: [storage:/var/www/html/storage]
+    depends_on: [db, redis]
+
+  scheduler:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan schedule:work
+    volumes: [storage:/var/www/html/storage]
+    depends_on: [db, redis]
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE}"
+      MYSQL_USER: "${DB_USERNAME}"
+      MYSQL_PASSWORD: "${DB_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+    volumes: [mysql:/var/lib/mysql]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes: [redis:/data]
+
+volumes: { storage: {}, mysql: {}, redis: {}, caddy_data: {}, caddy_config: {} }

@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'accepted' => 'O campo :attribute deve ser aceito.',
+    'array' => 'O campo :attribute deve ser uma lista.',
+    'boolean' => 'O campo :attribute deve ser verdadeiro ou falso.',
+    'confirmed' => 'A confirmação de :attribute não confere.',
+    'current_password' => 'A senha atual está incorreta.',
+    'date' => 'O campo :attribute deve ser uma data válida.',
+    'email' => 'Informe um e-mail válido.',
+    'exists' => 'O valor selecionado em :attribute é inválido.',
+    'in' => 'O valor selecionado em :attribute é inválido.',
+    'integer' => 'O campo :attribute deve ser um número inteiro.',
+    'lowercase' => 'O campo :attribute deve estar em letras minúsculas.',
+    'max' => [
+        'numeric' => 'O campo :attribute não pode ser maior que :max.',
+        'string' => 'O campo :attribute não pode ter mais de :max caracteres.',
+        'file' => 'O arquivo :attribute não pode ter mais de :max kilobytes.',
+        'array' => 'O campo :attribute não pode ter mais de :max itens.',
+    ],
+    'min' => [
+        'numeric' => 'O campo :attribute deve ser no mínimo :min.',
+        'string' => 'O campo :attribute deve ter pelo menos :min caracteres.',
+        'file' => 'O arquivo :attribute deve ter pelo menos :min kilobytes.',
+        'array' => 'O campo :attribute deve ter pelo menos :min itens.',
+    ],
+    'numeric' => 'O campo :attribute deve ser um número.',
+    'password' => [
+        'letters' => 'A senha deve conter pelo menos uma letra.',
+        'mixed' => 'A senha deve conter letras maiúsculas e minúsculas.',
+        'numbers' => 'A senha deve conter pelo menos um número.',
+        'symbols' => 'A senha deve conter pelo menos um símbolo.',
+        'uncompromised' => 'Esta senha apareceu em um vazamento de dados conhecido. Escolha outra.',
+    ],
+    'regex' => 'O formato de :attribute é inválido.',
+    'required' => 'O campo :attribute é obrigatório.',
+    'same' => 'Os campos :attribute e :other devem ser iguais.',
+    'string' => 'O campo :attribute deve ser um texto.',
+    'unique' => 'Este :attribute já está em uso.',
+    'url' => 'O campo :attribute deve ser um endereço válido.',
+
+    'attributes' => [
+        'name' => 'nome',
+        'email' => 'e-mail',
+        'password' => 'senha',
+        'password_confirmation' => 'confirmação de senha',
+        'current_password' => 'senha atual',
+        'role' => 'papel',
+        'motivo' => 'justificativa',
+    ],
+];
