@@ -651,7 +651,7 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
 
                     {/* Prévia no computador */}
                     <aside className="hidden lg:block">
-                        <div className="sticky top-6 flex flex-col items-center gap-3">
+                        <div className="sticky top-20 flex flex-col items-center gap-3">
                             <div className="flex w-full items-center justify-between">
                                 <p className="text-muted-foreground text-sm font-medium">Prévia</p>
                                 {seletorModoPrevia}
