@@ -93,4 +93,32 @@ class AdminController extends Controller
 
         return Inertia::render('admin/auditoria', ['logs' => $logs, 'filtros' => ['acao' => $acao]]);
     }
+
+    public function organizations(Request $request): Response
+    {
+        $busca = trim((string) $request->query('busca', ''));
+        $orgs = Organization::query()
+            ->with(['owner:id,name,email', 'page:id,organization_id,slug,views,published'])
+            ->withCount('memberships')
+            ->when($busca !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$busca}%")->orWhereHas('owner', fn ($o) => $o->where('email', 'like', "%{$busca}%"))))
+            ->latest('id')->paginate(20)->withQueryString()
+            ->through(fn (Organization $o) => [
+                'id' => $o->id, 'nome' => $o->name, 'plano' => $o->plan, 'pessoal' => $o->personal,
+                'dono' => $o->owner?->only('name', 'email'), 'membros' => $o->memberships_count,
+                'pagina' => $o->page ? ['slug' => $o->page->slug, 'url' => url($o->page->slug), 'visitas' => $o->page->views, 'publicada' => $o->page->published] : null,
+                'criadaEm' => $o->created_at,
+            ]);
+
+        return Inertia::render('admin/organizacoes', ['organizacoes' => $orgs, 'planos' => Organization::PLANOS, 'filtros' => compact('busca')]);
+    }
+
+    public function changePlan(Request $request, Organization $organization): RedirectResponse
+    {
+        $dados = $request->validate(['plano' => ['required', 'in:'.implode(',', array_keys(Organization::PLANOS))]]);
+        $antes = $organization->plan;
+        $organization->update(['plan' => $dados['plano']]);
+        Audit::log('admin.plan_changed', $organization, ['plano' => [$antes, $dados['plano']]], null);
+
+        return back()->with('sucesso', "Plano de {$organization->name} alterado para ".Organization::PLANOS[$dados['plano']].'.');
+    }
 }

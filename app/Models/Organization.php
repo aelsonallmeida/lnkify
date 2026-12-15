@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -52,6 +53,21 @@ class Organization extends Model
         }
 
         return $slug;
+    }
+
+    /** Planos que liberam recursos pagos (temas Pro etc.). */
+    public const PLANOS_PAGOS = ['pro', 'business'];
+
+    public const PLANOS = ['free' => 'Grátis', 'pro' => 'Pro', 'business' => 'Business'];
+
+    public function temPlanoPago(): bool
+    {
+        return in_array($this->plan, self::PLANOS_PAGOS, true);
+    }
+
+    public function page(): HasOne
+    {
+        return $this->hasOne(Page::class);
     }
 
     public function isSuspended(): bool

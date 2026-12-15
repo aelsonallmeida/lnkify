@@ -1,0 +1,832 @@
+import InputError from '@/components/input-error';
+import { ICONES, Icone, NOMES_REDES } from '@/components/lnkify-page/icones';
+import PaginaTema from '@/components/lnkify-page/pagina-tema';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AppLayout from '@/layouts/app-layout';
+import { cn } from '@/lib/utils';
+import type { DadosPagina, ModoPagina, TemaPagina } from '@/types';
+import { Head, router, useForm } from '@inertiajs/react';
+import {
+    ArrowDown,
+    ArrowUp,
+    Camera,
+    Check,
+    Copy,
+    Crown,
+    ExternalLink,
+    Eye,
+    EyeOff,
+    Lock,
+    Monitor,
+    Moon,
+    MousePointerClick,
+    Palette,
+    Pencil,
+    Plus,
+    Smartphone,
+    Star,
+    Sun,
+    Trash2,
+    Type,
+    X,
+} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+interface Botao {
+    id: number;
+    type: 'link' | 'whatsapp' | 'email' | 'telefone';
+    label: string;
+    value: string;
+    icon: string;
+    highlight: boolean;
+    active: boolean;
+    position: number;
+    clicks: number;
+}
+
+interface Props {
+    pagina: DadosPagina;
+    botoes: Botao[];
+    temas: TemaPagina[];
+    plano: { chave: string; nome: string; pago: boolean };
+    redes: string[];
+    icones: string[];
+    pode: { editar: boolean; publicar: boolean };
+}
+
+const TIPOS = [
+    { valor: 'link', nome: 'Link', dica: 'meusite.com.br' },
+    { valor: 'whatsapp', nome: 'WhatsApp', dica: '(11) 91234-5678' },
+    { valor: 'email', nome: 'E-mail', dica: 'contato@email.com' },
+    { valor: 'telefone', nome: 'Telefone', dica: '(11) 3333-4444' },
+] as const;
+
+const PLACEHOLDER_REDE: Record<string, string> = {
+    instagram: '@seuusuario',
+    whatsapp: '(11) 91234-5678',
+    tiktok: '@seuusuario',
+    youtube: '@seucanal',
+    linkedin: 'seu-perfil',
+    facebook: 'suapagina',
+    x: '@seuusuario',
+    email: 'voce@email.com',
+};
+
+function MiniTema({ tema, modo }: { tema: TemaPagina; modo: 'claro' | 'escuro' }) {
+    const p = modo === 'escuro' ? tema.escuro : tema.claro;
+    const raio = tema.forma === 'pilula' ? 9999 : tema.forma === 'arredondado' ? 6 : 2;
+    const botao = (destaque = false) => ({
+        background: destaque ? p.destaque : p.botao_fundo === 'transparent' ? 'transparent' : p.botao_fundo,
+        border: `1px solid ${destaque ? 'transparent' : p.botao_borda === 'transparent' ? 'rgba(127,127,127,.15)' : p.botao_borda}`,
+        borderRadius: raio,
+    });
+    return (
+        <div className="flex aspect-[3/4] flex-col items-center gap-1.5 px-3 pt-4" style={{ background: p.fundo }}>
+            <div className="size-6 rounded-full" style={{ background: p.destaque }} />
+            <div className="h-1.5 w-12 rounded-full" style={{ background: p.texto, opacity: 0.8 }} />
+            <div className="mb-1 h-1 w-16 rounded-full" style={{ background: p.suave, opacity: 0.6 }} />
+            <div className="h-4 w-full" style={botao(true)} />
+            <div className="h-4 w-full" style={botao()} />
+            <div className="h-4 w-full" style={botao()} />
+        </div>
+    );
+}
+
+export default function EditorPagina({ pagina, botoes, temas, plano, redes, icones, pode }: Props) {
+    const form = useForm({
+        title: pagina.title,
+        subtitle: pagina.subtitle ?? '',
+        bio: pagina.bio ?? '',
+        slug: pagina.slug,
+        theme: pagina.theme,
+        mode: pagina.mode as ModoPagina,
+        socials: Object.fromEntries(redes.map((r) => [r, pagina.socials[r] ?? ''])) as Record<string, string>,
+        published: pagina.published,
+    });
+
+    const [aba, setAba] = useState<'conteudo' | 'aparencia'>('conteudo');
+    const [modoPrevia, setModoPrevia] = useState<'claro' | 'escuro'>(pagina.mode === 'escuro' ? 'escuro' : 'claro');
+    const [previaCelular, setPreviaCelular] = useState(false);
+    const [copiado, setCopiado] = useState(false);
+    const [slugStatus, setSlugStatus] = useState<'ok' | 'ocupado' | 'invalido' | null>(null);
+    const [editando, setEditando] = useState<Botao | 'novo' | null>(null);
+    const fotoRef = useRef<HTMLInputElement>(null);
+
+    const temaAtual = temas.find((t) => t.chave === form.data.theme) ?? temas[0];
+    const temaBloqueado = temaAtual.plano === 'pro' && !plano.pago;
+    const enderecoBase = pagina.url.replace(/[^/]+$/, '');
+
+    useEffect(() => {
+        if (form.data.mode === 'claro' || form.data.mode === 'escuro') setModoPrevia(form.data.mode);
+    }, [form.data.mode]);
+
+    useEffect(() => {
+        const slug = form.data.slug;
+        if (slug === pagina.slug) return setSlugStatus(null);
+        const t = setTimeout(async () => {
+            try {
+                const r = await fetch(route('studio.page.slug', { slug }), { headers: { Accept: 'application/json' } });
+                const j = await r.json();
+                setSlugStatus(!j.valido ? 'invalido' : j.disponivel ? 'ok' : 'ocupado');
+            } catch {
+                setSlugStatus(null);
+            }
+        }, 400);
+        return () => clearTimeout(t);
+    }, [form.data.slug, pagina.slug]);
+
+    const redesPrevia = useMemo(
+        () =>
+            Object.entries(form.data.socials)
+                .filter(([, v]) => v.trim() !== '')
+                .map(([rede]) => ({ rede, url: '#' })),
+        [form.data.socials],
+    );
+
+    const totalCliques = botoes.reduce((s, b) => s + b.clicks, 0);
+    const ativos = botoes.filter((b) => b.active);
+
+    const salvar = (e?: React.FormEvent) => {
+        e?.preventDefault();
+        form.patch(route('studio.page.update'), { preserveScroll: true });
+    };
+
+    const copiar = async () => {
+        try {
+            await navigator.clipboard.writeText(pagina.url);
+            setCopiado(true);
+            setTimeout(() => setCopiado(false), 1800);
+        } catch {
+            /* sem permissão de área de transferência */
+        }
+    };
+
+    const enviarFoto = (arquivo: File | undefined) => {
+        if (!arquivo) return;
+        router.post(route('studio.page.avatar'), { avatar: arquivo }, { forceFormData: true, preserveScroll: true });
+    };
+
+    const mover = (id: number, direcao: -1 | 1) => {
+        const ids = botoes.map((b) => b.id);
+        const i = ids.indexOf(id);
+        const j = i + direcao;
+        if (j < 0 || j >= ids.length) return;
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        router.post(route('studio.links.reorder'), { ordem: ids }, { preserveScroll: true });
+    };
+
+    const alternarBotao = (b: Botao, campo: 'active' | 'highlight') => {
+        router.patch(
+            route('studio.links.update', b.id),
+            { type: b.type, label: b.label, value: b.value, icon: b.icon, highlight: b.highlight, active: b.active, [campo]: !b[campo] },
+            { preserveScroll: true },
+        );
+    };
+
+    const previa = (
+        <PaginaTema
+            previa
+            tema={temaAtual}
+            modo={modoPrevia}
+            titulo={form.data.title || 'Seu nome'}
+            subtitulo={form.data.subtitle}
+            bio={form.data.bio}
+            avatar={pagina.avatar}
+            botoes={ativos.map((b) => ({ id: b.id, label: b.label, icon: b.icon, highlight: b.highlight }))}
+            redes={redesPrevia}
+            marcaLnkify={pagina.marcaLnkify}
+            verificado={!pagina.marcaLnkify}
+        />
+    );
+
+    const seletorModoPrevia = (
+        <div className="bg-muted inline-flex rounded-full p-1 text-xs font-medium">
+            {(['claro', 'escuro'] as const).map((m) => (
+                <button
+                    key={m}
+                    type="button"
+                    onClick={() => setModoPrevia(m)}
+                    className={cn(
+                        'flex items-center gap-1.5 rounded-full px-3 py-1.5 transition',
+                        modoPrevia === m ? 'bg-background shadow-sm' : 'text-muted-foreground',
+                    )}
+                >
+                    {m === 'claro' ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />} {m === 'claro' ? 'Claro' : 'Escuro'}
+                </button>
+            ))}
+        </div>
+    );
+
+    return (
+        <AppLayout breadcrumbs={[{ title: 'Minha página', href: route('studio.page') }]}>
+            <Head title="Minha página" />
+            <div className="mx-auto w-full max-w-7xl p-4 pb-28 md:p-8 md:pb-28">
+                <PageHeader
+                    titulo="Minha página"
+                    descricao="Sua Lnkify Page: monte, escolha o visual e compartilhe um link só."
+                    acoes={
+                        <>
+                            <Button variant="outline" onClick={copiar}>
+                                {copiado ? <Check className="size-4" /> : <Copy className="size-4" />} {copiado ? 'Copiado!' : 'Copiar link'}
+                            </Button>
+                            <Button asChild>
+                                <a href={pagina.url} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="size-4" /> Abrir página
+                                </a>
+                            </Button>
+                        </>
+                    }
+                />
+
+                <div className="surface mt-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <span className={cn('size-2.5 shrink-0 rounded-full', pagina.published ? 'bg-success' : 'bg-muted-foreground')} />
+                        <a href={pagina.url} target="_blank" rel="noopener noreferrer" className="truncate font-mono text-sm hover:underline">
+                            {pagina.url.replace(/^https?:\/\//, '')}
+                        </a>
+                        <Badge variant={pagina.published ? 'secondary' : 'outline'}>{pagina.published ? 'No ar' : 'Fora do ar'}</Badge>
+                    </div>
+                    {pode.publicar && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                                router.patch(
+                                    route('studio.page.update'),
+                                    { ...form.data, theme: pagina.theme, published: !pagina.published },
+                                    { preserveScroll: true },
+                                )
+                            }
+                        >
+                            {pagina.published ? <EyeOff className="size-4" /> : <Eye className="size-4" />}{' '}
+                            {pagina.published ? 'Tirar do ar' : 'Publicar'}
+                        </Button>
+                    )}
+                </div>
+
+                <div className="mt-6 grid grid-cols-3 gap-3 md:gap-4">
+                    <StatCard rotulo="Visitas" valor={pagina.views.toLocaleString('pt-BR')} icone={Eye} destaque />
+                    <StatCard rotulo="Cliques" valor={totalCliques.toLocaleString('pt-BR')} icone={MousePointerClick} />
+                    <StatCard rotulo="Botões no ar" valor={ativos.length} icone={Smartphone} />
+                </div>
+
+                <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+                    <div className="min-w-0">
+                        <div className="bg-muted mb-6 inline-flex rounded-xl p-1">
+                            {(
+                                [
+                                    ['conteudo', 'Conteúdo', Type],
+                                    ['aparencia', 'Aparência', Palette],
+                                ] as const
+                            ).map(([chave, nome, I]) => (
+                                <button
+                                    key={chave}
+                                    type="button"
+                                    onClick={() => setAba(chave)}
+                                    className={cn(
+                                        'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition',
+                                        aba === chave ? 'bg-background shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    <I className="size-4" /> {nome}
+                                </button>
+                            ))}
+                        </div>
+
+                        {aba === 'conteudo' && (
+                            <div className="space-y-6">
+                                {/* Perfil */}
+                                <form onSubmit={salvar} className="surface space-y-5 p-5 md:p-6">
+                                    <h2 className="font-semibold">Perfil</h2>
+                                    <div className="flex items-center gap-4">
+                                        <button
+                                            type="button"
+                                            disabled={!pode.editar}
+                                            onClick={() => fotoRef.current?.click()}
+                                            className="group bg-muted relative size-20 shrink-0 overflow-hidden rounded-full"
+                                            aria-label="Trocar foto"
+                                        >
+                                            {pagina.avatar ? (
+                                                <img src={pagina.avatar} alt="" className="size-full object-cover" />
+                                            ) : (
+                                                <span className="text-muted-foreground flex size-full items-center justify-center">
+                                                    <Camera className="size-6" />
+                                                </span>
+                                            )}
+                                            <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
+                                                <Camera className="size-5" />
+                                            </span>
+                                        </button>
+                                        <div className="space-y-1.5">
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    disabled={!pode.editar}
+                                                    onClick={() => fotoRef.current?.click()}
+                                                >
+                                                    {pagina.avatar ? 'Trocar foto' : 'Enviar foto'}
+                                                </Button>
+                                                {pagina.avatar && pode.editar && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => router.delete(route('studio.page.avatar.destroy'), { preserveScroll: true })}
+                                                    >
+                                                        Remover
+                                                    </Button>
+                                                )}
+                                            </div>
+                                            <p className="text-muted-foreground text-xs">JPG, PNG ou WebP, até 2 MB. Quadrada fica melhor.</p>
+                                        </div>
+                                        <input
+                                            ref={fotoRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            className="hidden"
+                                            onChange={(e) => enviarFoto(e.target.files?.[0])}
+                                        />
+                                    </div>
+
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="title">Nome</Label>
+                                            <Input
+                                                id="title"
+                                                value={form.data.title}
+                                                maxLength={80}
+                                                disabled={!pode.editar}
+                                                onChange={(e) => form.setData('title', e.target.value)}
+                                            />
+                                            <InputError message={form.errors.title} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="subtitle">Profissão ou chamada</Label>
+                                            <Input
+                                                id="subtitle"
+                                                value={form.data.subtitle}
+                                                maxLength={80}
+                                                placeholder="Ex.: Professor de Educação Física"
+                                                disabled={!pode.editar}
+                                                onChange={(e) => form.setData('subtitle', e.target.value)}
+                                            />
+                                            <InputError message={form.errors.subtitle} />
+                                        </div>
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <div className="flex justify-between">
+                                            <Label htmlFor="bio">Descrição</Label>
+                                            <span className="text-muted-foreground text-xs tabular-nums">{form.data.bio.length}/300</span>
+                                        </div>
+                                        <textarea
+                                            id="bio"
+                                            value={form.data.bio}
+                                            maxLength={300}
+                                            rows={3}
+                                            disabled={!pode.editar}
+                                            onChange={(e) => form.setData('bio', e.target.value)}
+                                            className="border-input bg-background focus-visible:ring-ring min-h-[84px] w-full rounded-md border px-3 py-2 text-base focus-visible:ring-2 focus-visible:outline-hidden md:text-sm"
+                                        />
+                                        <InputError message={form.errors.bio} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="slug">Endereço da página</Label>
+                                        <div className="border-input focus-within:ring-ring flex rounded-md border focus-within:ring-2">
+                                            <span className="text-muted-foreground bg-muted flex items-center rounded-l-md px-3 text-sm whitespace-nowrap">
+                                                {enderecoBase.replace(/^https?:\/\//, '')}
+                                            </span>
+                                            <input
+                                                id="slug"
+                                                value={form.data.slug}
+                                                maxLength={30}
+                                                disabled={!pode.editar}
+                                                onChange={(e) => form.setData('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                                                className="min-w-0 flex-1 rounded-r-md bg-transparent px-3 py-2 font-mono text-sm outline-none"
+                                            />
+                                        </div>
+                                        {slugStatus === 'ok' && <p className="text-success text-xs">Disponível!</p>}
+                                        {slugStatus === 'ocupado' && <p className="text-destructive text-xs">Este endereço já está em uso.</p>}
+                                        {slugStatus === 'invalido' && (
+                                            <p className="text-destructive text-xs">Use de 3 a 30 letras minúsculas, números ou hífen.</p>
+                                        )}
+                                        <InputError message={form.errors.slug} />
+                                    </div>
+                                </form>
+
+                                {/* Botões */}
+                                <section className="surface p-5 md:p-6">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div>
+                                            <h2 className="font-semibold">Botões</h2>
+                                            <p className="text-muted-foreground text-sm">Site, WhatsApp, redes, loja — o que você quiser.</p>
+                                        </div>
+                                        {pode.editar && (
+                                            <Button onClick={() => setEditando('novo')}>
+                                                <Plus className="size-4" /> Adicionar
+                                            </Button>
+                                        )}
+                                    </div>
+                                    <ul className="mt-5 space-y-2">
+                                        {botoes.map((b, i) => (
+                                            <li key={b.id} className={cn('flex items-center gap-3 rounded-xl border p-3', !b.active && 'opacity-55')}>
+                                                <span className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
+                                                    <Icone nome={b.icon} className="size-5" />
+                                                </span>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+                                                        {b.label}{' '}
+                                                        {b.highlight && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" />}
+                                                    </p>
+                                                    <p className="text-muted-foreground truncate text-xs">
+                                                        {b.value} · {b.clicks} {b.clicks === 1 ? 'clique' : 'cliques'}
+                                                    </p>
+                                                </div>
+                                                {pode.editar && (
+                                                    <div className="flex shrink-0 items-center">
+                                                        <div className="hidden sm:flex">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="size-8"
+                                                                disabled={i === 0}
+                                                                onClick={() => mover(b.id, -1)}
+                                                                aria-label="Subir"
+                                                            >
+                                                                <ArrowUp className="size-4" />
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="size-8"
+                                                                disabled={i === botoes.length - 1}
+                                                                onClick={() => mover(b.id, 1)}
+                                                                aria-label="Descer"
+                                                            >
+                                                                <ArrowDown className="size-4" />
+                                                            </Button>
+                                                        </div>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8"
+                                                            onClick={() => alternarBotao(b, 'highlight')}
+                                                            aria-label="Destacar"
+                                                        >
+                                                            <Star className={cn('size-4', b.highlight && 'fill-amber-400 text-amber-400')} />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8"
+                                                            onClick={() => alternarBotao(b, 'active')}
+                                                            aria-label={b.active ? 'Esconder' : 'Mostrar'}
+                                                        >
+                                                            {b.active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="size-8"
+                                                            onClick={() => setEditando(b)}
+                                                            aria-label="Editar"
+                                                        >
+                                                            <Pencil className="size-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="text-destructive size-8"
+                                                            onClick={() =>
+                                                                confirm(`Remover o botão “${b.label}”?`) &&
+                                                                router.delete(route('studio.links.destroy', b.id), { preserveScroll: true })
+                                                            }
+                                                            aria-label="Remover"
+                                                        >
+                                                            <Trash2 className="size-4" />
+                                                        </Button>
+                                                    </div>
+                                                )}
+                                            </li>
+                                        ))}
+                                        {botoes.length === 0 && (
+                                            <li className="text-muted-foreground rounded-xl border border-dashed p-8 text-center text-sm">
+                                                Nenhum botão ainda. Comece pelo seu WhatsApp ou Instagram.
+                                            </li>
+                                        )}
+                                    </ul>
+                                </section>
+
+                                {/* Redes */}
+                                <section className="surface space-y-4 p-5 md:p-6">
+                                    <div>
+                                        <h2 className="font-semibold">Redes sociais</h2>
+                                        <p className="text-muted-foreground text-sm">
+                                            Aparecem como ícones abaixo da descrição. Deixe em branco o que não usar.
+                                        </p>
+                                    </div>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        {redes.map((r) => (
+                                            <div key={r} className="grid gap-1.5">
+                                                <Label htmlFor={`rede-${r}`} className="flex items-center gap-2">
+                                                    <Icone nome={r} className="size-4" /> {NOMES_REDES[r]}
+                                                </Label>
+                                                <Input
+                                                    id={`rede-${r}`}
+                                                    value={form.data.socials[r]}
+                                                    placeholder={PLACEHOLDER_REDE[r]}
+                                                    disabled={!pode.editar}
+                                                    maxLength={200}
+                                                    onChange={(e) => form.setData('socials', { ...form.data.socials, [r]: e.target.value })}
+                                                />
+                                                <InputError message={(form.errors as Record<string, string>)[`socials.${r}`]} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            </div>
+                        )}
+
+                        {aba === 'aparencia' && (
+                            <div className="space-y-6">
+                                <section className="surface space-y-4 p-5 md:p-6">
+                                    <div>
+                                        <h2 className="font-semibold">Modo de cor</h2>
+                                        <p className="text-muted-foreground text-sm">
+                                            Em “Automático”, a página segue o celular de quem visita. O visitante também pode trocar.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        {(
+                                            [
+                                                ['auto', 'Automático', Monitor],
+                                                ['claro', 'Claro', Sun],
+                                                ['escuro', 'Escuro', Moon],
+                                            ] as const
+                                        ).map(([m, nome, I]) => (
+                                            <button
+                                                key={m}
+                                                type="button"
+                                                disabled={!pode.editar}
+                                                onClick={() => form.setData('mode', m)}
+                                                className={cn(
+                                                    'flex flex-col items-center gap-2 rounded-xl border p-4 text-sm font-medium transition',
+                                                    form.data.mode === m ? 'border-primary ring-primary/30 bg-accent ring-2' : 'hover:bg-muted',
+                                                )}
+                                            >
+                                                <I className="size-5" /> {nome}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                <section className="surface space-y-4 p-5 md:p-6">
+                                    <div className="flex flex-wrap items-end justify-between gap-2">
+                                        <div>
+                                            <h2 className="font-semibold">Tema</h2>
+                                            <p className="text-muted-foreground text-sm">
+                                                Seu plano: <strong>{plano.nome}</strong>.{' '}
+                                                {plano.pago ? 'Todos os temas liberados.' : 'Temas Pro ficam liberados nos planos pagos.'}
+                                            </p>
+                                        </div>
+                                        {seletorModoPrevia}
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                                        {temas.map((t) => {
+                                            const bloqueado = t.plano === 'pro' && !plano.pago;
+                                            const ativo = form.data.theme === t.chave;
+                                            return (
+                                                <button
+                                                    key={t.chave}
+                                                    type="button"
+                                                    disabled={!pode.editar}
+                                                    onClick={() => form.setData('theme', t.chave)}
+                                                    className={cn(
+                                                        'group overflow-hidden rounded-xl border text-left transition',
+                                                        ativo ? 'border-primary ring-primary/30 ring-2' : 'hover:border-primary/40',
+                                                    )}
+                                                >
+                                                    <div className="relative">
+                                                        <MiniTema tema={t} modo={modoPrevia} />
+                                                        {t.plano === 'pro' && (
+                                                            <span className="bg-brand absolute top-2 right-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white">
+                                                                {bloqueado ? <Lock className="size-3" /> : <Crown className="size-3" />} PRO
+                                                            </span>
+                                                        )}
+                                                        {ativo && (
+                                                            <span className="bg-primary text-primary-foreground absolute top-2 left-2 flex size-5 items-center justify-center rounded-full">
+                                                                <Check className="size-3" />
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="p-2.5">
+                                                        <p className="text-sm font-medium">{t.nome}</p>
+                                                        <p className="text-muted-foreground line-clamp-1 text-xs">{t.descricao}</p>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {temaBloqueado && (
+                                        <div className="border-primary/30 bg-accent flex items-start gap-3 rounded-xl border p-4 text-sm">
+                                            <Crown className="text-primary mt-0.5 size-5 shrink-0" />
+                                            <p>
+                                                <strong>{temaAtual.nome}</strong> é um tema Pro. Você pode ver a prévia à vontade, mas para usar na
+                                                sua página é preciso um plano pago.
+                                            </p>
+                                        </div>
+                                    )}
+                                    <InputError message={form.errors.theme} />
+                                </section>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Prévia no computador */}
+                    <aside className="hidden lg:block">
+                        <div className="sticky top-6 flex flex-col items-center gap-3">
+                            <div className="flex w-full items-center justify-between">
+                                <p className="text-muted-foreground text-sm font-medium">Prévia</p>
+                                {seletorModoPrevia}
+                            </div>
+                            <div className="w-[340px] rounded-[2.75rem] bg-gradient-to-b from-zinc-700 to-zinc-900 p-2.5 shadow-2xl dark:from-zinc-600 dark:to-zinc-800">
+                                <div className="relative h-[680px] overflow-hidden rounded-[2.25rem] bg-black">
+                                    <div className="absolute top-2.5 left-1/2 z-20 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
+                                    <div className="h-full overflow-y-auto">{previa}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            {/* Barra de salvar + prévia no celular */}
+            <div className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center p-4', !form.isDirty && 'lg:hidden')}>
+                <div className="bg-background/90 pointer-events-auto flex items-center gap-2 rounded-full border p-1.5 shadow-xl backdrop-blur">
+                    <Button variant="ghost" className="rounded-full lg:hidden" onClick={() => setPreviaCelular(true)}>
+                        <Smartphone className="size-4" /> Prévia
+                    </Button>
+                    {pode.editar && form.isDirty && (
+                        <Button className="rounded-full px-6" onClick={() => salvar()} disabled={form.processing}>
+                            Salvar alterações
+                        </Button>
+                    )}
+                </div>
+            </div>
+
+            {previaCelular && (
+                <div className="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-sm lg:hidden">
+                    <div className="flex items-center justify-between p-3">
+                        {seletorModoPrevia}
+                        <Button
+                            variant="secondary"
+                            size="icon"
+                            className="rounded-full"
+                            onClick={() => setPreviaCelular(false)}
+                            aria-label="Fechar prévia"
+                        >
+                            <X className="size-4" />
+                        </Button>
+                    </div>
+                    <div className="mx-3 mb-3 flex-1 overflow-y-auto rounded-3xl">{previa}</div>
+                </div>
+            )}
+
+            <DialogoBotao editando={editando} icones={icones} fechar={() => setEditando(null)} />
+        </AppLayout>
+    );
+}
+
+function DialogoBotao({ editando, icones, fechar }: { editando: Botao | 'novo' | null; icones: string[]; fechar: () => void }) {
+    const novo = editando === 'novo';
+    const atual = editando && editando !== 'novo' ? editando : null;
+    const form = useForm<{ type: Botao['type']; label: string; value: string; icon: string; highlight: boolean; active: boolean }>({
+        type: 'link',
+        label: '',
+        value: '',
+        icon: '',
+        highlight: false,
+        active: true,
+    });
+
+    useEffect(() => {
+        if (!editando) return;
+        form.clearErrors();
+        form.setData(
+            atual
+                ? { type: atual.type, label: atual.label, value: atual.value, icon: atual.icon, highlight: atual.highlight, active: atual.active }
+                : { type: 'link', label: '', value: '', icon: '', highlight: false, active: true },
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editando]);
+
+    const tipo = TIPOS.find((t) => t.valor === form.data.type)!;
+
+    const enviar = (e: React.FormEvent) => {
+        e.preventDefault();
+        const dados = { onSuccess: () => fechar(), preserveScroll: true };
+        form.transform((d) => ({ ...d, icon: d.icon || null }));
+        if (atual) form.patch(route('studio.links.update', atual.id), dados);
+        else form.post(route('studio.links.store'), dados);
+    };
+
+    return (
+        <Dialog open={editando !== null} onOpenChange={(v) => !v && fechar()}>
+            <DialogContent className="sm:max-w-lg">
+                <form onSubmit={enviar} className="space-y-5">
+                    <DialogHeader>
+                        <DialogTitle>{novo ? 'Novo botão' : 'Editar botão'}</DialogTitle>
+                        <DialogDescription>Escolha o tipo, escreva o texto e para onde ele leva.</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid grid-cols-4 gap-1.5">
+                        {TIPOS.map((t) => (
+                            <button
+                                key={t.valor}
+                                type="button"
+                                onClick={() => form.setData('type', t.valor)}
+                                className={cn(
+                                    'flex flex-col items-center gap-1 rounded-lg border px-1 py-2.5 text-xs font-medium transition',
+                                    form.data.type === t.valor ? 'border-primary bg-accent' : 'hover:bg-muted',
+                                )}
+                            >
+                                <Icone nome={t.valor === 'link' ? 'site' : t.valor} className="size-4" /> {t.nome}
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="b-label">Texto do botão</Label>
+                        <Input
+                            id="b-label"
+                            value={form.data.label}
+                            maxLength={60}
+                            placeholder={form.data.type === 'whatsapp' ? 'Fale comigo no WhatsApp' : 'Ex.: Meu site profissional'}
+                            onChange={(e) => form.setData('label', e.target.value)}
+                            autoFocus
+                        />
+                        <InputError message={form.errors.label} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="b-value">{form.data.type === 'link' ? 'Endereço' : form.data.type === 'email' ? 'E-mail' : 'Número'}</Label>
+                        <Input
+                            id="b-value"
+                            value={form.data.value}
+                            maxLength={500}
+                            placeholder={tipo.dica}
+                            inputMode={
+                                form.data.type === 'whatsapp' || form.data.type === 'telefone' ? 'tel' : form.data.type === 'email' ? 'email' : 'url'
+                            }
+                            onChange={(e) => form.setData('value', e.target.value)}
+                        />
+                        <InputError message={form.errors.value} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="b-icon">Ícone</Label>
+                        <select
+                            id="b-icon"
+                            value={form.data.icon}
+                            onChange={(e) => form.setData('icon', e.target.value)}
+                            className="border-input bg-background focus-visible:ring-ring h-10 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-hidden"
+                        >
+                            <option value="">Automático (pelo endereço)</option>
+                            {icones.map((i) => (
+                                <option key={i} value={i}>
+                                    {ICONES[i]?.nome ?? i}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm">
+                        <input
+                            type="checkbox"
+                            className="accent-primary size-4"
+                            checked={form.data.highlight}
+                            onChange={(e) => form.setData('highlight', e.target.checked)}
+                        />
+                        <span>
+                            <strong>Destacar este botão</strong>
+                            <span className="text-muted-foreground block text-xs">Ganha a cor de destaque do tema e um brilho.</span>
+                        </span>
+                    </label>
+
+                    <DialogFooter className="gap-2">
+                        <Button type="button" variant="ghost" onClick={fechar}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {novo ? 'Adicionar botão' : 'Salvar'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

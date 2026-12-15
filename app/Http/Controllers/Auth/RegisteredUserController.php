@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\User;
 use App\Notifications\AvisoSistema;
 use App\Support\Tenancy;
@@ -22,9 +23,18 @@ class RegisteredUserController extends Controller
     /**
      * Show the registration page.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('auth/register');
+        /* vindo do "reserve seu endereço" do site: guarda o endereço escolhido, se estiver livre */
+        $endereco = strtolower((string) $request->query('endereco', ''));
+        if ($endereco !== '' && Page::slugDisponivel($endereco)) {
+            $request->session()->put('slug_desejado', $endereco);
+        }
+        $desejado = $request->session()->get('slug_desejado');
+
+        return Inertia::render('auth/register', [
+            'endereco' => $desejado ? ['slug' => $desejado, 'url' => url($desejado)] : null,
+        ]);
     }
 
     /**
@@ -42,6 +52,7 @@ class RegisteredUserController extends Controller
 
         /* conta + espaço pessoal (organização própria) na mesma transação */
         $user = DB::transaction(function () use ($request) {
+            $slug = $request->session()->pull('slug_desejado');
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -49,12 +60,13 @@ class RegisteredUserController extends Controller
             ]);
             $org = app(Tenancy::class)->createPersonal($user);
             $user->forceFill(['current_organization_id' => $org->id])->save();
+            Page::daOrganizacao($org->setRelation('owner', $user), $slug);
 
             return $user;
         });
 
         event(new Registered($user));
-        $user->notify(new AvisoSistema('Bem-vindo à '.config('app.name').'!', 'Confirme seu e-mail e comece configurando sua organização.', route('dashboard'), 'sparkles'));
+        $user->notify(new AvisoSistema('Bem-vindo à '.config('app.name').'!', 'Sua página já foi criada. Confirme seu e-mail e personalize em “Minha página”.', route('studio.page'), 'sparkles'));
 
         Auth::login($user);
         $request->session()->regenerate();

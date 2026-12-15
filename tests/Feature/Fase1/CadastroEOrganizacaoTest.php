@@ -48,7 +48,7 @@ class CadastroEOrganizacaoTest extends TestCase
         $org = $this->organizacao($dono);
         $this->membro($org, 'editor');
         $this->actingAs($dono)->get('/painel')->assertOk()
-            ->assertInertia(fn ($p) => $p->component('painel')->where('resumo.membros', 2)->where('resumo.papel', 'Proprietário')->has('passos', 4));
+            ->assertInertia(fn ($p) => $p->component('painel')->where('resumo.membros', 2)->where('resumo.papel', 'Proprietário')->has('passos', 5));
     }
 
     public function test_criar_e_trocar_de_organizacao(): void

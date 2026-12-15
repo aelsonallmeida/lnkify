@@ -53,5 +53,14 @@ class Audit
         'member.left' => 'Saiu da organização',
         'admin.user_suspended' => 'Suspendeu um usuário',
         'admin.user_reactivated' => 'Reativou um usuário',
+        'admin.plan_changed' => 'Alterou o plano de uma organização',
+        'page.updated' => 'Atualizou a página',
+        'page.published' => 'Publicou a página',
+        'page.unpublished' => 'Tirou a página do ar',
+        'page.avatar_changed' => 'Trocou a foto da página',
+        'page.link_created' => 'Adicionou um botão',
+        'page.link_updated' => 'Editou um botão',
+        'page.link_deleted' => 'Removeu um botão',
+        'page.links_reordered' => 'Reordenou os botões',
     ];
 }

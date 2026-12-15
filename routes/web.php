@@ -7,10 +7,14 @@ use App\Http\Controllers\Organizacao\AuditController;
 use App\Http\Controllers\Organizacao\InvitationController;
 use App\Http\Controllers\Organizacao\MemberController;
 use App\Http\Controllers\Organizacao\OrganizationController;
+use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\Studio\PageController;
+use App\Http\Controllers\Studio\PageLinkController;
+use App\Support\Temas;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : Inertia::render('welcome'))->name('home');
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : Inertia::render('welcome', ['temas' => Temas::paraFront()]))->name('home');
 
 /* convite: a página abre sem login; aceitar exige estar logado com o e-mail convidado */
 Route::get('convite/{token}', [InvitationController::class, 'show'])->name('invitations.show');
@@ -33,6 +37,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('equipe/convites', [InvitationController::class, 'store'])->middleware(['permissao:members.invite', 'throttle:convites'])->name('invitations.store');
     Route::delete('equipe/convites/{invitation}', [InvitationController::class, 'destroy'])->middleware('permissao:members.invite')->name('invitations.destroy');
 
+    /* Lnkify Studio — editor da página */
+    Route::get('pagina', [PageController::class, 'edit'])->middleware('permissao:content.view')->name('studio.page');
+    Route::middleware(['permissao:content.edit', 'throttle:120,1'])->group(function () {
+        Route::patch('pagina', [PageController::class, 'update'])->name('studio.page.update');
+        Route::post('pagina/foto', [PageController::class, 'avatar'])->name('studio.page.avatar');
+        Route::delete('pagina/foto', [PageController::class, 'removerAvatar'])->name('studio.page.avatar.destroy');
+        Route::get('pagina/verificar-endereco', [PageController::class, 'verificarSlug'])->name('studio.page.slug');
+        Route::post('pagina/botoes', [PageLinkController::class, 'store'])->name('studio.links.store');
+        Route::post('pagina/botoes/ordem', [PageLinkController::class, 'reorder'])->name('studio.links.reorder');
+        Route::patch('pagina/botoes/{link}', [PageLinkController::class, 'update'])->name('studio.links.update');
+        Route::delete('pagina/botoes/{link}', [PageLinkController::class, 'destroy'])->name('studio.links.destroy');
+    });
+
     Route::get('auditoria', [AuditController::class, 'index'])->middleware('permissao:audit.view')->name('audit.index');
 
     Route::get('notificacoes', [NotificationController::class, 'index'])->name('notifications.index');
@@ -45,8 +62,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('usuarios/{user}/suspender', [AdminController::class, 'suspend'])->name('users.suspend');
         Route::post('usuarios/{user}/reativar', [AdminController::class, 'reactivate'])->name('users.reactivate');
         Route::get('auditoria', [AdminController::class, 'audit'])->name('audit');
+        Route::get('organizacoes', [AdminController::class, 'organizations'])->name('organizations');
+        Route::post('organizacoes/{organization}/plano', [AdminController::class, 'changePlan'])->name('organizations.plan');
     });
 });
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+/*
+| Lnkify Page — páginas públicas. Ficam por último para nunca encobrir rotas do sistema;
+| os endereços reservados (Page::RESERVADOS) também são recusados no cadastro do endereço.
+*/
+Route::get('l/{link}', [PublicPageController::class, 'click'])->whereNumber('link')->middleware('throttle:240,1')->name('pages.click');
+Route::get('{slug}/foto', [PublicPageController::class, 'avatar'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.avatar');
+Route::get('{slug}', [PublicPageController::class, 'show'])->where('slug', '[A-Za-z0-9-]{3,30}')->middleware('throttle:240,1')->name('pages.show');

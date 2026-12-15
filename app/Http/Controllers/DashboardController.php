@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\PageLink;
 use App\Support\Audit;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class DashboardController extends Controller
             ],
             'passos' => [
                 ['id' => 'email', 'feito' => $user->hasVerifiedEmail(), 'titulo' => 'Confirmar seu e-mail', 'link' => route('verification.notice')],
+                ['id' => 'pagina', 'feito' => PageLink::where('organization_id', $org->id)->exists(), 'titulo' => 'Adicionar o primeiro botão na sua página', 'link' => route('studio.page')],
                 ['id' => 'perfil', 'feito' => AuditLog::where('user_id', $user->id)->where('action', 'account.profile_updated')->exists(), 'titulo' => 'Revisar seu perfil', 'link' => route('profile.edit')],
                 ['id' => 'organizacao', 'feito' => ! $org->personal || AuditLog::where('organization_id', $org->id)->where('action', 'organization.updated')->exists(), 'titulo' => 'Dar um nome à sua organização', 'link' => route('organization.edit')],
                 ['id' => 'equipe', 'feito' => $membros > 1 || $convites > 0, 'titulo' => 'Convidar alguém para a equipe', 'link' => route('members.index')],

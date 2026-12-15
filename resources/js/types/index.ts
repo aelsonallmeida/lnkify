@@ -69,3 +69,59 @@ export interface Paginado<T> {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 }
+
+/* ---------- Lnkify Page ---------- */
+export type ModoPagina = 'auto' | 'claro' | 'escuro';
+
+export interface PaletaTema {
+    fundo: string;
+    texto: string;
+    suave: string;
+    botao_fundo: string;
+    botao_texto: string;
+    botao_borda: string;
+    destaque: string;
+    destaque_texto: string;
+}
+
+export interface TemaPagina {
+    chave: string;
+    nome: string;
+    plano: 'gratis' | 'pro';
+    descricao: string;
+    fonte: 'sans' | 'serif' | 'mono';
+    forma: 'pilula' | 'arredondado' | 'quadrado';
+    estilo: 'solido' | 'sombra' | 'contorno' | 'vidro' | 'neon';
+    efeito: 'aurora' | 'grade' | 'brilho' | null;
+    claro: PaletaTema;
+    escuro: PaletaTema;
+}
+
+export interface BotaoPagina {
+    id: number | string;
+    label: string;
+    icon: string;
+    highlight: boolean;
+    href?: string;
+}
+
+export interface RedePagina {
+    rede: string;
+    url: string;
+}
+
+export interface DadosPagina {
+    slug: string;
+    title: string;
+    subtitle: string | null;
+    bio: string | null;
+    avatar: string | null;
+    theme: string;
+    temaEfetivo: string;
+    mode: ModoPagina;
+    socials: Record<string, string>;
+    published: boolean;
+    views: number;
+    url: string;
+    marcaLnkify: boolean;
+}

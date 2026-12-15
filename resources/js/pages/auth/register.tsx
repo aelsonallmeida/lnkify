@@ -16,7 +16,7 @@ type RegisterForm = {
     password_confirmation: string;
 };
 
-export default function Register() {
+export default function Register({ endereco }: { endereco?: { slug: string; url: string } | null }) {
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
         name: '',
         email: '',
@@ -34,6 +34,11 @@ export default function Register() {
     return (
         <AuthLayout title="Criar sua conta" description="Comece grátis. Leva menos de um minuto.">
             <Head title="Criar conta" />
+            {endereco && (
+                <div className="border-primary/30 bg-accent -mt-2 rounded-xl border px-4 py-3 text-center text-sm">
+                    Seu endereço reservado: <strong className="font-mono">{endereco.url.replace(/^https?:\/\//, '')}</strong>
+                </div>
+            )}
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">

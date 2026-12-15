@@ -11,11 +11,12 @@ Guardado em 15/12/2026, para aplicar no sistema numa próxima etapa.
 | Página pública | **Lnkify Page** |
 | Slogan | **Sua presença digital em um só link.** |
 
-## Pendente de aplicar
-- Trocar o slogan atual ("Sua identidade digital em um só lugar.") pelo novo nas telas, metatags e imagem de compartilhamento.
-- Chamar o painel do cliente de **Lnkify Studio** (menu, título das páginas, e-mails).
-- Usar **Lnkify Page** como nome das páginas públicas dos clientes (Fase 2).
-- Usar **Lnkify** como nome do aplicativo (APP_NAME, manifesto, ícone na tela inicial do celular).
+## Aplicado na Fase 2
+- Slogan novo no site, metatags e manifesto. (A imagem `compartilhar.jpg` ainda usa a arte antiga — trocar quando houver arte nova.)
+- "Studio" junto do logo no painel; páginas públicas chamadas de Lnkify Page.
+
+## Pendente
+- APP_NAME=Lnkify no `.env` de produção e nos e-mails.
 
 ## Identidade visual em uso
 - Monograma "LF" em itálico: L em azul → ciano, F em violeta.

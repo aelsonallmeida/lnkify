@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\Studio;
+
+use App\Http\Controllers\Controller;
+use App\Models\Organization;
+use App\Models\Page;
+use App\Models\PageLink;
+use App\Support\Audit;
+use App\Support\Temas;
+use App\Support\Tenancy;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Lnkify Studio — editor da página pública da organização atual. */
+class PageController extends Controller
+{
+    public function edit(Request $request, Tenancy $tenancy): Response
+    {
+        $org = $tenancy->current();
+        $page = Page::daOrganizacao($org, $request->session()->pull('slug_desejado'));
+        $user = $request->user();
+
+        return Inertia::render('studio/pagina', [
+            'pagina' => self::paraFront($page, $org),
+            'botoes' => $page->links()->get()->map(fn (PageLink $l) => self::botaoParaFront($l))->values(),
+            'temas' => Temas::paraFront(),
+            'plano' => ['chave' => $org->plan, 'nome' => Organization::PLANOS[$org->plan] ?? $org->plan, 'pago' => $org->temPlanoPago()],
+            'redes' => Page::REDES,
+            'icones' => PageLink::ICONES,
+            'pode' => [
+                'editar' => $user->hasPermissionIn($org, 'content.edit'),
+                'publicar' => $user->hasPermissionIn($org, 'content.publish'),
+            ],
+        ]);
+    }
+
+    public function update(Request $request, Tenancy $tenancy): RedirectResponse
+    {
+        $org = $tenancy->current();
+        $page = Page::daOrganizacao($org);
+
+        $dados = $request->validate([
+            'title' => ['required', 'string', 'min:2', 'max:80'],
+            'subtitle' => ['nullable', 'string', 'max:80'],
+            'bio' => ['nullable', 'string', 'max:300'],
+            'slug' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9-]+$/'],
+            'theme' => ['required', 'string', Rule::in(array_keys(Temas::todos()))],
+            'mode' => ['required', Rule::in(Page::MODOS)],
+            'socials' => ['nullable', 'array'],
+            'socials.*' => ['nullable', 'string', 'max:200'],
+            'published' => ['sometimes', 'boolean'],
+        ], [
+            'slug.regex' => 'Use só letras minúsculas, números e hífen.',
+        ], ['title' => 'nome', 'subtitle' => 'profissão', 'slug' => 'endereço', 'theme' => 'tema', 'mode' => 'modo']);
+
+        $slug = strtolower($dados['slug']);
+        if ($slug !== $page->slug && ! Page::slugDisponivel($slug, $page->id)) {
+            throw ValidationException::withMessages(['slug' => Page::slugValido($slug) ? 'Este endereço já está em uso.' : 'Este endereço não pode ser usado.']);
+        }
+
+        if (! Temas::liberado($dados['theme'], $org)) {
+            throw ValidationException::withMessages(['theme' => 'Este tema é exclusivo do plano Pro.']);
+        }
+
+        $redes = [];
+        foreach (($dados['socials'] ?? []) as $rede => $valor) {
+            if (! in_array($rede, Page::REDES, true) || trim((string) $valor) === '') {
+                continue;
+            }
+            if (self::urlDaRede($rede, (string) $valor) === null) {
+                throw ValidationException::withMessages(["socials.$rede" => 'Endereço inválido.']);
+            }
+            $redes[$rede] = trim((string) $valor);
+        }
+
+        $publicadoAntes = $page->published;
+        $page->fill([
+            'title' => $dados['title'],
+            'subtitle' => $dados['subtitle'] ?? null,
+            'bio' => $dados['bio'] ?? null,
+            'slug' => $slug,
+            'theme' => $dados['theme'],
+            'mode' => $dados['mode'],
+            'socials' => $redes,
+        ]);
+        if (array_key_exists('published', $dados) && $request->user()->hasPermissionIn($org, 'content.publish')) {
+            $page->published = $dados['published'];
+        }
+        $alteracoes = array_keys($page->getDirty());
+        $page->save();
+
+        if ($alteracoes) {
+            Audit::log('page.updated', $page, ['campos' => $alteracoes]);
+        }
+        if ($publicadoAntes !== $page->published) {
+            Audit::log($page->published ? 'page.published' : 'page.unpublished', $page);
+        }
+
+        return back()->with('sucesso', 'Página salva.');
+    }
+
+    public function avatar(Request $request, Tenancy $tenancy): RedirectResponse
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        $request->validate(['avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=64,min_height=64,max_width=4000,max_height=4000']], [], ['avatar' => 'foto']);
+
+        $antigo = $page->avatar_path;
+        $page->update(['avatar_path' => $request->file('avatar')->store('avatares', 'local')]);
+        if ($antigo) {
+            Storage::disk('local')->delete($antigo);
+        }
+        Audit::log('page.avatar_changed', $page);
+
+        return back()->with('sucesso', 'Foto atualizada.');
+    }
+
+    public function removerAvatar(Tenancy $tenancy): RedirectResponse
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        if ($page->avatar_path) {
+            Storage::disk('local')->delete($page->avatar_path);
+            $page->update(['avatar_path' => null]);
+            Audit::log('page.avatar_changed', $page, ['removida' => true]);
+        }
+
+        return back()->with('sucesso', 'Foto removida.');
+    }
+
+    /** Verifica se um endereço está livre (usado enquanto o cliente digita). */
+    public function verificarSlug(Request $request, Tenancy $tenancy)
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        $slug = strtolower((string) $request->query('slug'));
+
+        return response()->json([
+            'disponivel' => $slug === $page->slug || Page::slugDisponivel($slug, $page->id),
+            'valido' => Page::slugValido($slug),
+        ]);
+    }
+
+    /* ---------- formato enviado ao React ---------- */
+
+    public static function paraFront(Page $page, Organization $org): array
+    {
+        return [
+            'slug' => $page->slug,
+            'title' => $page->title,
+            'subtitle' => $page->subtitle,
+            'bio' => $page->bio,
+            'avatar' => $page->avatarUrl(),
+            'theme' => $page->theme,
+            'temaEfetivo' => Temas::efetivo($page->theme, $org),
+            'mode' => $page->mode,
+            'socials' => (object) ($page->socials ?? []),
+            'published' => $page->published,
+            'views' => $page->views,
+            'url' => $page->urlPublica(),
+            'marcaLnkify' => ! $org->temPlanoPago(),
+        ];
+    }
+
+    public static function botaoParaFront(PageLink $l): array
+    {
+        return $l->only('id', 'type', 'label', 'value', 'icon', 'highlight', 'active', 'position', 'clicks');
+    }
+
+    /** URL pública de uma rede social a partir do @usuário ou de um link completo. */
+    public static function urlDaRede(string $rede, string $valor): ?string
+    {
+        $valor = trim($valor);
+        if ($rede === 'whatsapp') {
+            return PageLink::montarUrl('whatsapp', $valor);
+        }
+        if ($rede === 'email') {
+            return PageLink::montarUrl('email', $valor);
+        }
+        if (preg_match('#^https?://#i', $valor)) {
+            return PageLink::montarUrl('link', $valor);
+        }
+        $usuario = ltrim($valor, '@');
+        if (! preg_match('/^[A-Za-z0-9._-]{1,60}$/', $usuario)) {
+            return null;
+        }
+
+        return match ($rede) {
+            'instagram' => 'https://instagram.com/'.$usuario,
+            'tiktok' => 'https://www.tiktok.com/@'.$usuario,
+            'youtube' => 'https://youtube.com/@'.$usuario,
+            'linkedin' => 'https://www.linkedin.com/in/'.$usuario,
+            'facebook' => 'https://facebook.com/'.$usuario,
+            'x' => 'https://x.com/'.$usuario,
+            default => null,
+        };
+    }
+}

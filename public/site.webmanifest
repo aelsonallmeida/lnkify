@@ -1,7 +1,7 @@
 {
   "name": "LNKIFY",
   "short_name": "LNKIFY",
-  "description": "Sua identidade digital em um só lugar.",
+  "description": "Sua presença digital em um só link.",
   "start_url": "/painel",
   "display": "standalone",
   "background_color": "#070A1C",

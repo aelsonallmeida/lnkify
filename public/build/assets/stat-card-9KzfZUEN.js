@@ -1,6 +1,0 @@
-import{c as i}from"./createLucideIcon-QXTJasW7.js";import{j as e}from"./app-DmxaZl9V.js";import{c as n}from"./button-D_8Lw3bC.js";/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */const o=[["path",{d:"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",key:"169zse"}]],x=i("Activity",o);function u({rotulo:a,valor:r,icone:c,detalhe:t,destaque:s}){return e.jsxs("div",{className:n("surface relative overflow-hidden p-5",s&&"border-primary/30"),children:[s&&e.jsx("div",{className:"bg-brand absolute inset-x-0 top-0 h-0.5"}),e.jsxs("div",{className:"flex items-start justify-between gap-3",children:[e.jsx("p",{className:"text-muted-foreground text-sm font-medium",children:a}),e.jsx("span",{className:"bg-accent text-accent-foreground flex size-9 items-center justify-center rounded-xl",children:e.jsx(c,{className:"size-[18px]"})})]}),e.jsx("p",{className:"mt-3 text-3xl font-semibold tracking-tight tabular-nums",children:r}),t&&e.jsx("p",{className:"text-muted-foreground mt-1 text-xs",children:t})]})}export{x as A,u as S};

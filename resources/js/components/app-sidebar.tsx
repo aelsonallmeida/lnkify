@@ -5,7 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { useCan } from '@/hooks/use-can';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, Building2, History, LayoutDashboard, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { Bell, Building, Building2, History, LayoutDashboard, ShieldCheck, Smartphone, UserCog, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 /** Menu lateral: só mostra o que existe e o que o usuário pode acessar. */
@@ -15,6 +15,7 @@ export function AppSidebar() {
 
     const geral: NavItem[] = [
         { title: 'Visão geral', url: route('dashboard'), icon: LayoutDashboard },
+        ...(can('content.view') ? [{ title: 'Minha página', url: route('studio.page'), icon: Smartphone }] : []),
         { title: 'Notificações', url: route('notifications.index'), icon: Bell },
     ];
     const organizacao: NavItem[] = [
@@ -26,6 +27,7 @@ export function AppSidebar() {
         ? [
               { title: 'Painel master', url: route('admin.dashboard'), icon: ShieldCheck },
               { title: 'Usuários', url: route('admin.users'), icon: UserCog },
+              { title: 'Organizações', url: route('admin.organizations'), icon: Building },
               { title: 'Auditoria global', url: route('admin.audit'), icon: History },
           ]
         : [];

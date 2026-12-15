@@ -28,7 +28,7 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                     <p className="text-primary text-sm font-medium">{organizacao?.atual.name}</p>
                     <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Olá, {primeiroNome}.</h1>
                     <p className="text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed">
-                        Esta é a base da sua presença digital. Nas próximas etapas chegam o editor de páginas, os temas e as estatísticas. Por enquanto, deixe sua conta e sua equipe prontas.
+                        Bem-vindo ao Lnkify Studio. Monte sua página em “Minha página”, escolha um tema e compartilhe um link só.
                     </p>
                 </section>
 
