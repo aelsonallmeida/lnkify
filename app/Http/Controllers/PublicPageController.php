@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Studio\PageController;
 use App\Models\BusinessCard;
+use App\Models\Organization;
 use App\Models\Page;
 use App\Models\PageLink;
 use App\Support\Estatisticas;
@@ -64,6 +65,18 @@ class PublicPageController extends Controller
             'url' => $page->urlPublica(),
             'color' => $tema['escuro']['texto'] ?? '#070A1C',
         ]]);
+    }
+
+    public function background(string $slug): StreamedResponse
+    {
+        return $this->servir($this->encontrar($slug)->background_path);
+    }
+
+    public function brandLogo(Organization $organization): StreamedResponse
+    {
+        abort_if($organization->isSuspended(), 404);
+
+        return $this->servir($organization->brand_logo_path);
     }
 
     public function cover(string $slug): StreamedResponse

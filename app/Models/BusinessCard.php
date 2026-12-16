@@ -12,11 +12,11 @@ class BusinessCard extends Model
 {
     use BelongsToOrganization;
 
-    protected $fillable = ['slug', 'name', 'role', 'company', 'about', 'photo_path', 'logo_path', 'phone', 'whatsapp', 'email', 'website', 'address', 'pix', 'socials', 'template', 'mode', 'lead_form', 'show_on_page', 'published'];
+    protected $fillable = ['slug', 'name', 'role', 'company', 'about', 'photo_path', 'logo_path', 'phone', 'whatsapp', 'email', 'website', 'address', 'pix', 'socials', 'template', 'mode', 'custom', 'lead_form', 'show_on_page', 'published'];
 
     protected function casts(): array
     {
-        return ['socials' => 'array', 'lead_form' => 'boolean', 'show_on_page' => 'boolean', 'published' => 'boolean'];
+        return ['socials' => 'array', 'custom' => 'array', 'lead_form' => 'boolean', 'show_on_page' => 'boolean', 'published' => 'boolean'];
     }
 
     public function leads(): HasMany

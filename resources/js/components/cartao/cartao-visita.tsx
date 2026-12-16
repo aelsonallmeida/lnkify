@@ -1,15 +1,11 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Icone } from '@/components/lnkify-page/icones';
+import { FONTES } from '@/components/lnkify-page/pagina-tema';
+import { CORES_REDES } from '@/lib/personalizacao';
 import { cn } from '@/lib/utils';
 import type { CartaoDados, ModeloCartao, PaletaCartao } from '@/types';
 import { BadgeCheck, Building2, Check, Copy, Globe, Mail, MapPin, MessageCircle, Phone, QrCode, Share2, UserPlus } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState } from 'react';
-
-const FONTES = {
-    sans: 'var(--font-sans)',
-    serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
-    mono: 'ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
-};
 
 export interface AcoesCartao {
     salvarContato?: () => void;
@@ -42,6 +38,7 @@ interface Props {
     acoes?: AcoesCartao;
     children?: ReactNode;
     topo?: ReactNode;
+    icones?: 'tema' | 'coloridos';
 }
 
 function Iniciais({ nome, p }: { nome: string; p: PaletaCartao }) {
@@ -104,7 +101,9 @@ function Efeito({ modelo, escuro }: { modelo: ModeloCartao; escuro: boolean }) {
 }
 
 /** Cartão de visitas virtual. Usado na página pública (instalável), na prévia do editor e no site. */
-export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, children, topo }: Props) {
+export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, children, topo, icones }: Props) {
+    const coloridos = icones === 'coloridos';
+    const fonteTitulo = FONTES[modelo.titulo ?? modelo.fonte];
     const escuro = modo === 'escuro';
     const p = escuro ? modelo.escuro : modelo.claro;
     const vidro = modelo.efeito === 'vidro';
@@ -155,7 +154,10 @@ export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, c
 
     const nomeBloco = (alinhamento: 'centro' | 'esquerda', cores?: { texto: string; suave: string }) => (
         <div className={alinhamento === 'centro' ? 'text-center' : 'min-w-0 text-left'}>
-            <h1 className="text-[24px] leading-tight font-bold tracking-tight" style={{ color: cores?.texto }}>
+            <h1
+                className={cn('leading-tight tracking-tight', modelo.titulo === 'display' ? 'text-[38px] font-normal' : 'text-[24px] font-bold')}
+                style={{ color: cores?.texto, fontFamily: fonteTitulo }}
+            >
                 {c.name || 'Seu nome'}
             </h1>
             {c.role && (
@@ -234,7 +236,11 @@ export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, c
                             <A key={k} {...link(href)} className="lk-botao flex flex-col items-center gap-1.5 text-xs font-medium">
                                 <span
                                     className="flex size-14 items-center justify-center rounded-2xl shadow-sm"
-                                    style={{ background: p.destaque, color: p.destaque_texto }}
+                                    style={
+                                        coloridos && CORES_REDES[k]
+                                            ? { background: CORES_REDES[k], color: '#fff' }
+                                            : { background: p.destaque, color: p.destaque_texto }
+                                    }
                                 >
                                     <I className="size-6" />
                                 </span>
@@ -275,7 +281,11 @@ export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, c
                             >
                                 <span
                                     className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-                                    style={{ background: p.icone_fundo, color: p.destaque }}
+                                    style={
+                                        coloridos && CORES_REDES[k]
+                                            ? { background: CORES_REDES[k], color: '#fff' }
+                                            : { background: p.icone_fundo, color: p.destaque }
+                                    }
                                 >
                                     <I className="size-5" />
                                 </span>
@@ -321,7 +331,11 @@ export default function CartaoVisita({ c, modelo, modo, previa = false, acoes, c
                                 key={r.rede}
                                 {...link(r.url)}
                                 className="lk-botao flex size-12 items-center justify-center rounded-2xl"
-                                style={{ ...superficie, color: p.texto }}
+                                style={
+                                    coloridos && CORES_REDES[r.rede]
+                                        ? { background: CORES_REDES[r.rede], color: '#fff' }
+                                        : { ...superficie, color: p.texto }
+                                }
                                 aria-label={r.rede}
                             >
                                 <Icone nome={r.rede} className="size-5" />

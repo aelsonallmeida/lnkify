@@ -3,6 +3,7 @@ import { ICONES, Icone, NOMES_REDES } from '@/components/lnkify-page/icones';
 import MiniaturaTema from '@/components/lnkify-page/miniatura-tema';
 import PaginaTema from '@/components/lnkify-page/pagina-tema';
 import { PageHeader } from '@/components/page-header';
+import { PainelPersonalizarPagina } from '@/components/personalizar/painel-pagina';
 import { ModalUpgrade } from '@/components/planos/modal-upgrade';
 import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { aplicarCustomPagina, paginaDaMarca, type CustomPagina, type Marca } from '@/lib/personalizacao';
 import { cn } from '@/lib/utils';
 import type { DadosPagina, ModoPagina, PlanoInfo, SituacaoPlano, TemaPagina } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -198,6 +200,7 @@ export default function EditorPagina({
         theme: pagina.theme,
         mode: pagina.mode as ModoPagina,
         accent: pagina.accentSalvo ?? '',
+        custom: (pagina.customSalvo ?? {}) as CustomPagina,
         socials: Object.fromEntries(redes.map((r) => [r, pagina.socials[r] ?? ''])) as Record<string, string>,
         published: pagina.published,
     });
@@ -215,6 +218,20 @@ export default function EditorPagina({
 
     const temaAtual = temas.find((t) => t.chave === form.data.theme) ?? temas[0];
     const temaBloqueado = temaAtual.plano === 'pro' && !temasPro;
+    const customAlterado = JSON.stringify(form.data.custom) !== JSON.stringify(pagina.customSalvo ?? {});
+    const visual = useMemo(
+        () => aplicarCustomPagina(temaAtual, form.data.custom, pagina.fundoImagemSalva, pagina.logo),
+        [temaAtual, form.data.custom, pagina.fundoImagemSalva, pagina.logo],
+    );
+
+    /* veio da tela "Identidade da marca" com ?aplicar=marca */
+    useEffect(() => {
+        if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('aplicar') === 'marca' && pagina.marca) {
+            form.setData('custom', paginaDaMarca(pagina.marca as Marca, form.data.custom));
+            setAba('aparencia');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const enderecoBase = pagina.url.replace(/[^/]+$/, '');
 
     useEffect(() => {
@@ -249,7 +266,7 @@ export default function EditorPagina({
 
     const salvar = (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (temaBloqueado || (!temasPro && form.data.accent !== (pagina.accentSalvo ?? ''))) {
+        if (temaBloqueado || (!temasPro && (customAlterado || form.data.accent !== (pagina.accentSalvo ?? '')))) {
             setUpgrade(true); // experimentou algo pago: na hora de aplicar, sugere o plano
             return;
         }
@@ -291,7 +308,8 @@ export default function EditorPagina({
     const previa = (
         <PaginaTema
             previa
-            tema={temaAtual}
+            tema={visual.tema}
+            extras={visual.extras}
             modo={modoPrevia}
             titulo={form.data.title || 'Seu nome'}
             subtitulo={form.data.subtitle}
@@ -875,6 +893,17 @@ export default function EditorPagina({
                                     )}
                                     <InputError message={form.errors.theme} />
                                 </section>
+
+                                <PainelPersonalizarPagina
+                                    valor={form.data.custom}
+                                    onChange={(v) => form.setData('custom', v)}
+                                    marca={pagina.marca as Marca | null}
+                                    logo={pagina.logo}
+                                    fundoImagem={pagina.fundoImagemSalva}
+                                    liberado={temasPro}
+                                    desabilitado={!pode.editar}
+                                />
+                                <InputError message={(form.errors as Record<string, string>).custom} />
                             </div>
                         )}
                     </div>

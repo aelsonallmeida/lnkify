@@ -15,6 +15,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\Studio\AssinaturaController;
 use App\Http\Controllers\Studio\CartaoController;
 use App\Http\Controllers\Studio\FigurinhasController;
+use App\Http\Controllers\Studio\IdentidadeController;
 use App\Http\Controllers\Studio\PageController;
 use App\Http\Controllers\Studio\PageLinkController;
 use App\Http\Controllers\WebhookController;
@@ -53,6 +54,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('pagina/foto', [PageController::class, 'avatar'])->name('studio.page.avatar');
         Route::delete('pagina/foto', [PageController::class, 'removerAvatar'])->name('studio.page.avatar.destroy');
         Route::post('pagina/capa', [PageController::class, 'capa'])->name('studio.page.cover');
+        Route::post('pagina/fundo', [PageController::class, 'fundo'])->name('studio.page.background');
+        Route::delete('pagina/fundo', [PageController::class, 'removerFundo'])->name('studio.page.background.destroy');
+        Route::patch('identidade', [IdentidadeController::class, 'update'])->name('studio.brand.update');
+        Route::post('identidade/logo', [IdentidadeController::class, 'logo'])->name('studio.brand.logo');
+        Route::delete('identidade/logo', [IdentidadeController::class, 'removerLogo'])->name('studio.brand.logo.destroy');
         Route::delete('pagina/capa', [PageController::class, 'removerCapa'])->name('studio.page.cover.destroy');
         Route::post('pagina/botoes/{link}/imagem', [PageLinkController::class, 'imagem'])->name('studio.links.image');
         Route::delete('pagina/botoes/{link}/imagem', [PageLinkController::class, 'removerImagem'])->name('studio.links.image.destroy');
@@ -69,6 +75,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('assinatura/pagar', [AssinaturaController::class, 'checkout'])->middleware(['throttle:10,1', 'nao_impersonando'])->name('billing.checkout');
     Route::get('assinatura/retorno/{payment}', [AssinaturaController::class, 'retorno'])->name('assinatura.retorno');
     Route::post('assinatura/pagamentos/{payment}/verificar', [AssinaturaController::class, 'verificar'])->middleware('throttle:20,1')->name('billing.verify');
+
+    Route::get('identidade', [IdentidadeController::class, 'index'])->middleware('permissao:content.view')->name('studio.brand');
 
     /* Cartão de visitas */
     Route::get('cartao', [CartaoController::class, 'index'])->middleware('permissao:content.view')->name('studio.cards');
@@ -137,6 +145,8 @@ Route::prefix('c/{slug}')->where(['slug' => '[a-z0-9-]{3,30}'])->group(function 
     Route::post('contato', [PublicCardController::class, 'lead'])->middleware('throttle:5,1')->name('cards.lead');
 });
 Route::get('l/{link}/imagem', [PublicPageController::class, 'linkImage'])->whereNumber('link')->name('pages.link_image');
+Route::get('marca/{organization}/logo', [PublicPageController::class, 'brandLogo'])->whereNumber('organization')->name('brand.logo');
+Route::get('{slug}/fundo', [PublicPageController::class, 'background'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.background');
 Route::get('{slug}/capa', [PublicPageController::class, 'cover'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.cover');
 Route::get('l/{link}', [PublicPageController::class, 'click'])->whereNumber('link')->middleware('throttle:240,1')->name('pages.click');
 Route::get('{slug}/foto', [PublicPageController::class, 'avatar'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.avatar');

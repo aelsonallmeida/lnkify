@@ -21,14 +21,14 @@ class Page extends Model
         'admin', 'api', 'app', 'auditoria', 'ajuda', 'blog', 'conta', 'contato', 'convite', 'criar-conta', 'dashboard',
         'entrar', 'equipe', 'login', 'logout', 'lnkify', 'notificacoes', 'organizacao', 'organizacoes', 'pagina', 'painel',
         'planos', 'precos', 'privacidade', 'recuperar-senha', 'redefinir-senha', 'sair', 'storage', 'studio', 'suporte',
-        'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'cartao', 'cartoes', 'c', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
+        'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'cartao', 'cartoes', 'c', 'identidade', 'marca', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
     ];
 
-    protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'cover_path', 'accent', 'theme', 'mode', 'socials', 'published'];
+    protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'cover_path', 'background_path', 'accent', 'custom', 'theme', 'mode', 'socials', 'published'];
 
     protected function casts(): array
     {
-        return ['socials' => 'array', 'published' => 'boolean'];
+        return ['socials' => 'array', 'published' => 'boolean', 'custom' => 'array'];
     }
 
     public function links(): HasMany
@@ -93,6 +93,11 @@ class Page extends Model
     public function urlPublica(): string
     {
         return url($this->slug);
+    }
+
+    public function fundoUrl(): ?string
+    {
+        return $this->background_path ? route('pages.background', ['slug' => $this->slug, 'v' => substr(md5($this->background_path), 0, 8)]) : null;
     }
 
     public function capaUrl(): ?string

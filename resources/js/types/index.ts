@@ -128,6 +128,12 @@ export interface DadosPagina {
     accent: string | null;
     accentSalvo: string | null;
     imagensBotoes: boolean;
+    custom: Record<string, unknown> | null;
+    customSalvo: Record<string, unknown> | null;
+    fundoImagem: string | null;
+    fundoImagemSalva: string | null;
+    logo: string | null;
+    marca: Record<string, string> | null;
     theme: string;
     temaEfetivo: string;
     mode: ModoPagina;
@@ -181,7 +187,8 @@ export interface ModeloCartao {
     plano: 'gratis' | 'pro';
     descricao: string;
     layout: 'capa' | 'centro' | 'lateral';
-    fonte: 'sans' | 'serif' | 'mono';
+    fonte: FonteTema;
+    titulo?: FonteTema;
     efeito: 'brilho' | 'grade' | 'aurora' | 'vidro' | null;
     claro: PaletaCartao;
     escuro: PaletaCartao;
@@ -213,6 +220,9 @@ export interface CartaoDados {
     verificado: boolean;
     links: Partial<Record<'telefone' | 'whatsapp' | 'email' | 'site' | 'endereco', string>>;
     redes: RedePagina[];
+    custom?: Record<string, unknown> | null;
+    customSalvo?: Record<string, unknown> | null;
+    logoProprio?: string | null;
     socials?: Record<string, string>;
     views?: number;
     installs?: number;

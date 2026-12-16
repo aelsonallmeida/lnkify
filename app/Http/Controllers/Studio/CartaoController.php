@@ -10,6 +10,7 @@ use App\Models\PageLink;
 use App\Services\MercadoPago;
 use App\Support\Audit;
 use App\Support\Cartoes;
+use App\Support\Personalizacao;
 use App\Support\Planos;
 use App\Support\Tenancy;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,9 @@ class CartaoController extends Controller
             'planos' => Planos::paraFront(),
             'pagamentoDisponivel' => $mp->configurado(),
             'pode' => ['editar' => $user->hasPermissionIn($org, 'content.edit'), 'pagar' => $user->hasPermissionIn($org, 'billing.manage')],
-            'abaInicial' => in_array($request->query('aba'), ['dados', 'modelo', 'compartilhar', 'contatos'], true) ? $request->query('aba') : 'dados',
+            'logoMarca' => $org->logoUrl(),
+            'marca' => $org->brand,
+            'abaInicial' => in_array($request->query('aba'), ['dados', 'modelo', 'personalizar', 'compartilhar', 'contatos'], true) ? $request->query('aba') : 'dados',
         ]);
     }
 
@@ -81,6 +84,7 @@ class CartaoController extends Controller
             'socials.*' => ['nullable', 'string', 'max:200'],
             'template' => ['required', Rule::in(array_keys(Cartoes::modelos()))],
             'mode' => ['required', Rule::in(Page::MODOS)],
+            'custom' => ['nullable', 'array'],
             'lead_form' => ['boolean'],
             'show_on_page' => ['boolean'],
             'published' => ['boolean'],
@@ -90,6 +94,10 @@ class CartaoController extends Controller
         $slug = strtolower($d['slug']);
         if ($slug !== $card->slug && ! BusinessCard::slugDisponivel($slug, $card->id)) {
             $erros['slug'] = 'Este endereço já está em uso ou não pode ser usado.';
+        }
+        $custom = Personalizacao::cartao($d['custom'] ?? null);
+        if ($custom != $card->custom && $custom !== null && ! $org->temRecurso('temas_pro')) {
+            $erros['custom'] = 'Personalizar cores e fontes do cartão faz parte dos planos pagos.';
         }
         if (! Cartoes::liberado($d['template'], $org)) {
             $erros['template'] = 'Este modelo faz parte dos planos pagos.';
@@ -113,7 +121,7 @@ class CartaoController extends Controller
             throw ValidationException::withMessages($erros);
         }
 
-        $card->fill(collect($d)->except(['socials'])->all() + ['slug' => $slug, 'socials' => $redes]);
+        $card->fill(collect($d)->except(['socials', 'custom'])->all() + ['slug' => $slug, 'socials' => $redes, 'custom' => $custom]);
         $campos = array_keys($card->getDirty());
         $card->save();
         if ($campos) {

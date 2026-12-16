@@ -3,6 +3,7 @@ import { corSolida, useQr } from '@/components/cartao/qr';
 import InputError from '@/components/input-error';
 import { Icone, NOMES_REDES } from '@/components/lnkify-page/icones';
 import { PageHeader } from '@/components/page-header';
+import { PainelPersonalizarCartao } from '@/components/personalizar/painel-cartao';
 import { ModalUpgrade } from '@/components/planos/modal-upgrade';
 import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { dataHora } from '@/lib/formatar';
+import { aplicarCustomCartao, cartaoDaMarca, type CustomCartao, type Marca } from '@/lib/personalizacao';
 import { cn } from '@/lib/utils';
 import type { CartaoDados, ModeloCartao, ModoPagina, PlanoInfo, SituacaoPlano } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -35,8 +37,9 @@ import {
     Trash2,
     User,
     UserPlus,
+    Wand2,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Contato {
     id: number;
@@ -60,7 +63,9 @@ interface Props {
     planos: PlanoInfo[];
     pagamentoDisponivel: boolean;
     pode: { editar: boolean; pagar: boolean };
-    abaInicial: 'dados' | 'modelo' | 'compartilhar' | 'contatos';
+    logoMarca: string | null;
+    marca: Marca | null;
+    abaInicial: 'dados' | 'modelo' | 'personalizar' | 'compartilhar' | 'contatos';
 }
 
 function MiniModelo({ m, modo }: { m: ModeloCartao; modo: 'claro' | 'escuro' }) {
@@ -106,6 +111,8 @@ export default function EditorCartao({
     planos,
     pagamentoDisponivel,
     pode,
+    logoMarca,
+    marca,
     abaInicial,
 }: Props) {
     const form = useForm({
@@ -123,6 +130,7 @@ export default function EditorCartao({
         socials: Object.fromEntries(redes.map((r) => [r, cartao.socials[r] ?? ''])) as Record<string, string>,
         template: cartao.template,
         mode: cartao.mode as ModoPagina,
+        custom: (cartao.customSalvo ?? {}) as CustomCartao,
         lead_form: cartao.leadForm,
         show_on_page: cartao.showOnPage,
         published: cartao.published,
@@ -135,9 +143,20 @@ export default function EditorCartao({
     const fotoRef = useRef<HTMLInputElement>(null);
     const logoRef = useRef<HTMLInputElement>(null);
 
-    const modelo = modelos.find((m) => m.chave === form.data.template) ?? modelos[0];
+    const modeloBase = modelos.find((m) => m.chave === form.data.template) ?? modelos[0];
     const temPro = plano.recursos.includes('temas_pro');
-    const bloqueado = modelo.plano === 'pro' && !temPro;
+    const customAlterado = JSON.stringify(form.data.custom) !== JSON.stringify(cartao.customSalvo ?? {});
+    const bloqueado = (modeloBase.plano === 'pro' && !temPro) || (customAlterado && !temPro);
+    const visual = useMemo(() => aplicarCustomCartao(modeloBase, form.data.custom), [modeloBase, form.data.custom]);
+    const modelo = visual.modelo;
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('aplicar') === 'marca' && marca) {
+            form.setData('custom', cartaoDaMarca(marca, form.data.custom));
+            setAba('personalizar');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const qr = useQr(cartao.url, corSolida(modelo.claro.destaque, '#0f172a'), '#ffffff', 1024);
 
     /* prévia com links simulados a partir do que está sendo digitado */
@@ -145,6 +164,7 @@ export default function EditorCartao({
         () => ({
             ...cartao,
             ...form.data,
+            logo: cartao.logoProprio ?? (form.data.custom.logo ? logoMarca : null),
             role: form.data.role || null,
             company: form.data.company || null,
             about: form.data.about || null,
@@ -159,7 +179,7 @@ export default function EditorCartao({
                 .filter(([, v]) => v.trim())
                 .map(([rede]) => ({ rede, url: '#' })),
         }),
-        [cartao, form.data],
+        [cartao, form.data, logoMarca],
     );
 
     const salvar = (e?: React.FormEvent) => {
@@ -209,6 +229,7 @@ export default function EditorCartao({
             c={previaDados}
             modelo={modelo}
             modo={modoPrevia}
+            icones={visual.icones}
             acoes={{ salvarContato: () => undefined, compartilhar: () => undefined }}
         />
     );
@@ -234,6 +255,7 @@ export default function EditorCartao({
     const abas = [
         { k: 'dados', nome: 'Dados', icone: User },
         { k: 'modelo', nome: 'Modelo', icone: Palette },
+        { k: 'personalizar', nome: 'Personalizar', icone: Wand2 },
         { k: 'compartilhar', nome: 'Compartilhar', icone: Share2 },
         { k: 'contatos', nome: `Contatos${naoLidos ? ` (${naoLidos})` : ''}`, icone: Inbox },
     ] as const;
@@ -578,6 +600,17 @@ export default function EditorCartao({
                                 )}
                                 <InputError message={form.errors.template} />
                             </section>
+                        )}
+
+                        {aba === 'personalizar' && (
+                            <PainelPersonalizarCartao
+                                valor={form.data.custom}
+                                onChange={(v) => form.setData('custom', v)}
+                                marca={marca}
+                                temLogoMarca={!!logoMarca}
+                                liberado={temPro}
+                                desabilitado={!pode.editar}
+                            />
                         )}
 
                         {aba === 'compartilhar' && (

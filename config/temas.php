@@ -201,8 +201,8 @@ return [
         'synthwave' => [
             'nome' => 'Retrô 80', 'plano' => 'pro', 'descricao' => 'Sol neon e grade synthwave.',
             'layout' => 'classico', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => 'neon', 'efeito' => 'synthwave',
-            'claro' => ['fundo' => 'linear-gradient(180deg,#ffd1f0 0%,#ffe9c7 55%,#fff5ea 100%)', 'texto' => '#3b0a45', 'suave' => '#7c3a83', 'botao_fundo' => 'rgba(255,255,255,.8)', 'botao_texto' => '#c2187a', 'botao_borda' => '#ff3fa4', 'destaque' => '#ff3fa4', 'destaque_texto' => '#ffffff'],
-            'escuro' => ['fundo' => 'linear-gradient(180deg,#120024 0%,#2a0845 55%,#3d0a4f 100%)', 'texto' => '#ffe9ff', 'suave' => '#f5a9e6', 'botao_fundo' => 'rgba(18,0,36,.6)', 'botao_texto' => '#5ff5ff', 'botao_borda' => '#ff3fa4', 'destaque' => '#ffb703', 'destaque_texto' => '#2a0845'],
+            'claro' => ['fundo' => 'linear-gradient(180deg,#ffd1f0 0%,#ffe9c7 55%,#fff5ea 100%)', 'texto' => '#3b0a45', 'suave' => '#7c3a83', 'botao_fundo' => 'rgba(255,255,255,.92)', 'botao_texto' => '#c2187a', 'botao_borda' => '#ff3fa4', 'destaque' => '#ff3fa4', 'destaque_texto' => '#ffffff'],
+            'escuro' => ['fundo' => 'linear-gradient(180deg,#120024 0%,#2a0845 55%,#3d0a4f 100%)', 'texto' => '#ffe9ff', 'suave' => '#f5a9e6', 'botao_fundo' => 'rgba(18,0,36,.88)', 'botao_texto' => '#5ff5ff', 'botao_borda' => '#ff3fa4', 'destaque' => '#ffb703', 'destaque_texto' => '#2a0845'],
         ],
         'rose' => [
             'nome' => 'Rosé', 'plano' => 'pro', 'descricao' => 'Rosé gold delicado e elegante.',
@@ -215,6 +215,74 @@ return [
             'layout' => 'hero', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => '3d', 'efeito' => null,
             'claro' => ['fundo' => '#f4f4f5', 'texto' => '#09090b', 'suave' => '#52525b', 'botao_fundo' => '#09090b', 'botao_texto' => '#ffffff', 'botao_borda' => 'transparent', 'destaque' => '#e11d48', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#e11d48,#09090b)'],
             'escuro' => ['fundo' => '#09090b', 'texto' => '#fafafa', 'suave' => '#a1a1aa', 'botao_fundo' => '#e11d48', 'botao_texto' => '#ffffff', 'botao_borda' => 'transparent', 'destaque' => '#facc15', 'destaque_texto' => '#09090b', 'capa' => 'linear-gradient(135deg,#9f1239,#09090b)'],
+        ],
+
+        /* ---------- Fase 6: modelos por segmento ---------- */
+        'pastel' => [
+            'nome' => 'Pastel', 'plano' => 'gratis', 'descricao' => 'Leve e delicado, tons de algodão-doce.',
+            'layout' => 'classico', 'fonte' => 'moderna', 'titulo' => 'moderna', 'forma' => 'pilula', 'estilo' => 'sombra', 'efeito' => null,
+            'claro' => ['fundo' => 'linear-gradient(180deg,#fde2f3 0%,#e0e7ff 100%)', 'texto' => '#3b2a4a', 'suave' => '#7a6a8a', 'botao_fundo' => '#ffffff', 'botao_texto' => '#3b2a4a', 'botao_borda' => '#f3d3ea', 'destaque' => '#c084fc', 'destaque_texto' => '#ffffff'],
+            'escuro' => ['fundo' => 'linear-gradient(180deg,#2a1f3d 0%,#1a1d33 100%)', 'texto' => '#f3e8ff', 'suave' => '#c8b8dd', 'botao_fundo' => '#352a4d', 'botao_texto' => '#f3e8ff', 'botao_borda' => '#4a3d66', 'destaque' => '#f0abfc', 'destaque_texto' => '#2a0f33'],
+        ],
+        'preto' => [
+            'nome' => 'Preto absoluto', 'plano' => 'gratis', 'descricao' => 'Contraste máximo, elegante e direto.',
+            'layout' => 'classico', 'fonte' => 'grotesca', 'titulo' => 'grotesca', 'forma' => 'arredondado', 'estilo' => 'solido', 'efeito' => null,
+            'claro' => ['fundo' => '#000000', 'texto' => '#ffffff', 'suave' => '#a3a3a3', 'botao_fundo' => '#ffffff', 'botao_texto' => '#000000', 'botao_borda' => '#ffffff', 'destaque' => '#facc15', 'destaque_texto' => '#000000'],
+            'escuro' => ['fundo' => '#000000', 'texto' => '#ffffff', 'suave' => '#a3a3a3', 'botao_fundo' => '#141414', 'botao_texto' => '#ffffff', 'botao_borda' => '#2e2e2e', 'destaque' => '#facc15', 'destaque_texto' => '#000000'],
+        ],
+        'boutique' => [
+            'nome' => 'Boutique', 'plano' => 'pro', 'descricao' => 'Loja de moda: creme, preto e dourado.',
+            'layout' => 'capa', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'quadrado', 'estilo' => 'contorno', 'efeito' => null,
+            'claro' => ['fundo' => '#faf7f2', 'texto' => '#1c1917', 'suave' => '#78716c', 'botao_fundo' => '#ffffff', 'botao_texto' => '#1c1917', 'botao_borda' => '#1c1917', 'destaque' => '#b45309', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#e7d8c3,#a8875e)'],
+            'escuro' => ['fundo' => '#141210', 'texto' => '#f5efe6', 'suave' => '#b9ad9c', 'botao_fundo' => '#1c1916', 'botao_texto' => '#f5efe6', 'botao_borda' => '#d6b98c', 'destaque' => '#d6b98c', 'destaque_texto' => '#141210', 'capa' => 'linear-gradient(135deg,#a8875e,#3a2f22)'],
+        ],
+        'beleza' => [
+            'nome' => 'Beleza', 'plano' => 'pro', 'descricao' => 'Salões, estética e maquiagem.',
+            'layout' => 'cartao', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'pilula', 'estilo' => 'solido', 'efeito' => 'brilho',
+            'claro' => ['fundo' => 'linear-gradient(160deg,#fbe4ea,#f8d5c9)', 'texto' => '#4a1d2c', 'suave' => '#8f5c6a', 'botao_fundo' => '#fdf1f4', 'botao_texto' => '#4a1d2c', 'botao_borda' => '#f2c6d3', 'destaque' => '#be185d', 'destaque_texto' => '#ffffff', 'cartao' => '#ffffff', 'capa' => 'linear-gradient(135deg,#f9a8d4,#be185d)'],
+            'escuro' => ['fundo' => 'linear-gradient(160deg,#2b0f1a,#1a0b10)', 'texto' => '#fde7ef', 'suave' => '#d9a5b8', 'botao_fundo' => '#3a1624', 'botao_texto' => '#fde7ef', 'botao_borda' => '#5a2438', 'destaque' => '#f472b6', 'destaque_texto' => '#2b0f1a', 'cartao' => '#220c15', 'capa' => 'linear-gradient(135deg,#be185d,#4a1d2c)'],
+        ],
+        'gourmet' => [
+            'nome' => 'Gourmet', 'plano' => 'pro', 'descricao' => 'Restaurantes, cafés e delivery.',
+            'layout' => 'hero', 'fonte' => 'moderna', 'titulo' => 'display', 'forma' => 'arredondado', 'estilo' => '3d', 'efeito' => null,
+            'claro' => ['fundo' => '#fffbeb', 'texto' => '#3b0a0a', 'suave' => '#8a5a3c', 'botao_fundo' => '#991b1b', 'botao_texto' => '#fffbeb', 'botao_borda' => 'transparent', 'destaque' => '#facc15', 'destaque_texto' => '#3b0a0a', 'capa' => 'linear-gradient(135deg,#dc2626,#7f1d1d)'],
+            'escuro' => ['fundo' => '#1a0a06', 'texto' => '#fff7ed', 'suave' => '#d6b49a', 'botao_fundo' => '#b91c1c', 'botao_texto' => '#fff7ed', 'botao_borda' => 'transparent', 'destaque' => '#facc15', 'destaque_texto' => '#1a0a06', 'capa' => 'linear-gradient(135deg,#7f1d1d,#1a0a06)'],
+        ],
+        'fitness' => [
+            'nome' => 'Fitness', 'plano' => 'pro', 'descricao' => 'Academias e personal: preto e verde-limão.',
+            'layout' => 'hero', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => 'brutal', 'efeito' => null,
+            'claro' => ['fundo' => '#f7fee7', 'texto' => '#0a0a0a', 'suave' => '#3f4a2a', 'botao_fundo' => '#ffffff', 'botao_texto' => '#0a0a0a', 'botao_borda' => '#0a0a0a', 'destaque' => '#84cc16', 'destaque_texto' => '#0a0a0a', 'capa' => 'linear-gradient(135deg,#65a30d,#0a0a0a)'],
+            'escuro' => ['fundo' => '#0a0a0a', 'texto' => '#fafafa', 'suave' => '#a3a3a3', 'botao_fundo' => '#171717', 'botao_texto' => '#bef264', 'botao_borda' => '#bef264', 'destaque' => '#bef264', 'destaque_texto' => '#0a0a0a', 'capa' => 'linear-gradient(135deg,#3f6212,#0a0a0a)'],
+        ],
+        'imobiliaria' => [
+            'nome' => 'Imobiliária', 'plano' => 'pro', 'descricao' => 'Corretores e construtoras: azul e confiança.',
+            'layout' => 'capa', 'fonte' => 'sans', 'titulo' => 'moderna', 'forma' => 'arredondado', 'estilo' => 'sombra', 'efeito' => null,
+            'claro' => ['fundo' => '#f1f5f9', 'texto' => '#0f172a', 'suave' => '#64748b', 'botao_fundo' => '#ffffff', 'botao_texto' => '#0f172a', 'botao_borda' => '#e2e8f0', 'destaque' => '#0f766e', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#1e3a8a,#0f766e)'],
+            'escuro' => ['fundo' => '#0b1220', 'texto' => '#f1f5f9', 'suave' => '#94a3b8', 'botao_fundo' => '#111a2e', 'botao_texto' => '#f1f5f9', 'botao_borda' => '#1e293b', 'destaque' => '#2dd4bf', 'destaque_texto' => '#042f2e', 'capa' => 'linear-gradient(135deg,#1e3a8a,#0b1220)'],
+        ],
+        'tech' => [
+            'nome' => 'Tech', 'plano' => 'pro', 'descricao' => 'Startups e desenvolvedores: escuro com ciano.',
+            'layout' => 'classico', 'fonte' => 'mono', 'titulo' => 'grotesca', 'forma' => 'arredondado', 'estilo' => 'contorno', 'efeito' => 'grade',
+            'claro' => ['fundo' => '#f8fafc', 'texto' => '#0f172a', 'suave' => '#475569', 'botao_fundo' => '#ffffff', 'botao_texto' => '#0f172a', 'botao_borda' => '#7c3aed', 'destaque' => '#7c3aed', 'destaque_texto' => '#ffffff'],
+            'escuro' => ['fundo' => '#0b1020', 'texto' => '#e2e8f0', 'suave' => '#94a3b8', 'botao_fundo' => '#0f172a', 'botao_texto' => '#67e8f9', 'botao_borda' => '#22d3ee', 'destaque' => '#7c3aed', 'destaque_texto' => '#ffffff'],
+        ],
+        'kids' => [
+            'nome' => 'Infantil', 'plano' => 'pro', 'descricao' => 'Festas, brinquedos e escolinhas: alegre e redondo.',
+            'layout' => 'cartao', 'fonte' => 'moderna', 'titulo' => 'moderna', 'forma' => 'pilula', 'estilo' => 'brutal', 'efeito' => 'pontos',
+            'claro' => ['fundo' => '#e0f2fe', 'texto' => '#1e1b4b', 'suave' => '#4f46a5', 'botao_fundo' => '#fde047', 'botao_texto' => '#1e1b4b', 'botao_borda' => '#1e1b4b', 'destaque' => '#fb7185', 'destaque_texto' => '#1e1b4b', 'cartao' => '#ffffff', 'capa' => 'linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8)'],
+            'escuro' => ['fundo' => '#1e1b4b', 'texto' => '#fefce8', 'suave' => '#c7d2fe', 'botao_fundo' => '#facc15', 'botao_texto' => '#1e1b4b', 'botao_borda' => '#fefce8', 'destaque' => '#fb7185', 'destaque_texto' => '#1e1b4b', 'cartao' => '#2a2670', 'capa' => 'linear-gradient(90deg,#db2777,#ca8a04,#16a34a,#0284c7)'],
+        ],
+        'barbearia' => [
+            'nome' => 'Barbearia', 'plano' => 'pro', 'descricao' => 'Clássico, madeira escura e dourado.',
+            'layout' => 'capa', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => 'contorno', 'efeito' => 'brilho',
+            'claro' => ['fundo' => '#f3ede4', 'texto' => '#1f1712', 'suave' => '#6b5a4a', 'botao_fundo' => '#fbf8f3', 'botao_texto' => '#1f1712', 'botao_borda' => '#1f1712', 'destaque' => '#9a3412', 'destaque_texto' => '#fbf8f3', 'capa' => 'linear-gradient(135deg,#5b3a24,#1f1712)'],
+            'escuro' => ['fundo' => '#14100c', 'texto' => '#f1e7d6', 'suave' => '#bfa98c', 'botao_fundo' => '#1d1712', 'botao_texto' => '#f1e7d6', 'botao_borda' => '#c9a227', 'destaque' => '#c9a227', 'destaque_texto' => '#14100c', 'capa' => 'linear-gradient(135deg,#5b3a24,#14100c)'],
+        ],
+        'igreja' => [
+            'nome' => 'Comunidade', 'plano' => 'pro', 'descricao' => 'Igrejas, ONGs e projetos sociais: sereno e acolhedor.',
+            'layout' => 'capa', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'arredondado', 'estilo' => 'sombra', 'efeito' => 'brilho',
+            'claro' => ['fundo' => '#f0f7ff', 'texto' => '#1e2a44', 'suave' => '#5b6b88', 'botao_fundo' => '#ffffff', 'botao_texto' => '#1e2a44', 'botao_borda' => '#dbe7f7', 'destaque' => '#b7791f', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(180deg,#bfdbfe,#fef3c7)'],
+            'escuro' => ['fundo' => '#0d1526', 'texto' => '#eef4ff', 'suave' => '#a7b6d1', 'botao_fundo' => '#152038', 'botao_texto' => '#eef4ff', 'botao_borda' => '#22304f', 'destaque' => '#f6c453', 'destaque_texto' => '#1e1406', 'capa' => 'linear-gradient(180deg,#1e3a8a,#0d1526)'],
         ],
     ],
 ];

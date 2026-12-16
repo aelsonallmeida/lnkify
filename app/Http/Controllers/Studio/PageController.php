@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\PageLink;
 use App\Services\MercadoPago;
 use App\Support\Audit;
+use App\Support\Personalizacao;
 use App\Support\Planos;
 use App\Support\Temas;
 use App\Support\Tenancy;
@@ -61,6 +62,7 @@ class PageController extends Controller
             'theme' => ['required', 'string', Rule::in(array_keys(Temas::todos()))],
             'mode' => ['required', Rule::in(Page::MODOS)],
             'accent' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'custom' => ['nullable', 'array'],
             'socials' => ['nullable', 'array'],
             'socials.*' => ['nullable', 'string', 'max:200'],
             'published' => ['sometimes', 'boolean'],
@@ -75,6 +77,11 @@ class PageController extends Controller
 
         if (! empty($dados['accent']) && strtolower($dados['accent']) !== strtolower((string) $page->accent) && ! $org->temRecurso('temas_pro')) {
             throw ValidationException::withMessages(['accent' => 'Cor personalizada faz parte dos planos pagos.']);
+        }
+
+        $custom = Personalizacao::pagina($dados['custom'] ?? null);
+        if ($custom != $page->custom && $custom !== null && ! $org->temRecurso('temas_pro')) {
+            throw ValidationException::withMessages(['custom' => 'Personalizar cores, fontes e fundo faz parte dos planos pagos.']);
         }
 
         if (! Temas::liberado($dados['theme'], $org)) {
@@ -101,6 +108,7 @@ class PageController extends Controller
             'theme' => $dados['theme'],
             'mode' => $dados['mode'],
             'accent' => ! empty($dados['accent']) ? strtolower($dados['accent']) : null,
+            'custom' => $custom,
             'socials' => $redes,
         ]);
         if (array_key_exists('published', $dados) && $request->user()->hasPermissionIn($org, 'content.publish')) {
@@ -146,6 +154,34 @@ class PageController extends Controller
         Audit::log('page.avatar_changed', $page, ['capa' => true]);
 
         return back()->with('sucesso', 'Foto de capa atualizada.');
+    }
+
+    public function fundo(Request $request, Tenancy $tenancy): RedirectResponse
+    {
+        $org = $tenancy->current();
+        if (! $org->temRecurso('temas_pro')) {
+            return back()->with('erro', 'Imagem de fundo faz parte dos planos pagos.');
+        }
+        $page = Page::daOrganizacao($org);
+        $request->validate(['fundo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:min_width=300,min_height=300,max_width=6000,max_height=6000']], [], ['fundo' => 'imagem de fundo']);
+        $antigo = $page->background_path;
+        $page->update(['background_path' => $request->file('fundo')->store('fundos', 'local')]);
+        if ($antigo) {
+            Storage::disk('local')->delete($antigo);
+        }
+
+        return back()->with('sucesso', 'Imagem de fundo atualizada.');
+    }
+
+    public function removerFundo(Tenancy $tenancy): RedirectResponse
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        if ($page->background_path) {
+            Storage::disk('local')->delete($page->background_path);
+            $page->update(['background_path' => null]);
+        }
+
+        return back();
     }
 
     public function removerCapa(Tenancy $tenancy): RedirectResponse
@@ -212,6 +248,12 @@ class PageController extends Controller
             'accent' => $org->temRecurso('temas_pro') ? $page->accent : null,
             'accentSalvo' => $page->accent,
             'imagensBotoes' => $org->temRecurso('temas_pro'),
+            'custom' => $org->temRecurso('temas_pro') ? $page->custom : null,
+            'customSalvo' => $page->custom,
+            'fundoImagem' => $org->temRecurso('temas_pro') ? $page->fundoUrl() : null,
+            'fundoImagemSalva' => $page->fundoUrl(),
+            'logo' => $org->logoUrl(),
+            'marca' => $org->brand,
             'theme' => $page->theme,
             'temaEfetivo' => Temas::efetivo($page->theme, $org),
             'mode' => $page->mode,

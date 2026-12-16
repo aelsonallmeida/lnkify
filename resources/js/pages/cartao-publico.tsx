@@ -1,9 +1,11 @@
 import CartaoVisita from '@/components/cartao/cartao-visita';
 import { corSolida, Qr } from '@/components/cartao/qr';
+import { MolduraPublica } from '@/components/moldura-publica';
+import { aplicarCustomCartao, type CustomCartao } from '@/lib/personalizacao';
 import type { CartaoDados, ModeloCartao, SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { Check, Copy, Download, MessageCircle, Moon, Plus, Share, Smartphone, Sun, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface Props {
     cartao: CartaoDados;
@@ -52,7 +54,11 @@ function guardar(chave: string, valor: string) {
 }
 
 /** Cartão de visitas público: abre em tela cheia quando instalado na tela inicial. */
-export default function CartaoPublico({ cartao, modelo }: Props) {
+export default function CartaoPublico({ cartao, modelo: modeloBase }: Props) {
+    const { modelo, coresFixas, icones } = useMemo(
+        () => aplicarCustomCartao(modeloBase, cartao.custom as CustomCartao | null),
+        [modeloBase, cartao.custom],
+    );
     const { flash } = usePage<SharedData>().props;
     const [modo, setModo] = useState<'claro' | 'escuro'>(() => {
         const salvo = guardado(`lk-cartao-modo-${cartao.slug}`);
@@ -150,7 +156,7 @@ export default function CartaoPublico({ cartao, modelo }: Props) {
     const podeInstalar = !instalado && (eventoInstalar !== null || ehIos());
     const mostrarFaixa = podeInstalar && !faixaFechada;
 
-    const topo = (
+    const topo = coresFixas ? null : (
         <div className="absolute top-0 right-0 z-20 flex gap-2 p-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.75rem)' }}>
             <button
                 type="button"
@@ -166,46 +172,54 @@ export default function CartaoPublico({ cartao, modelo }: Props) {
     return (
         <>
             <Head title={cartao.name} />
-            <CartaoVisita
-                c={cartao}
-                modelo={modelo}
-                modo={modo}
-                topo={topo}
-                acoes={{ salvarContato: () => (window.location.href = `/c/${cartao.slug}/contato.vcf`), compartilhar: () => setCompartilhar(true) }}
-            >
-                {podeInstalar && (
-                    <button
-                        type="button"
-                        onClick={instalar}
-                        className="lk-botao mt-5 flex items-center gap-3 rounded-2xl p-4 text-left"
-                        style={{ background: p.cartao, border: `1px dashed ${p.destaque}` }}
-                    >
-                        <span
-                            className="flex size-11 shrink-0 items-center justify-center rounded-xl"
-                            style={{ background: p.destaque, color: p.destaque_texto }}
+            <MolduraPublica fundo={p.fundo}>
+                <CartaoVisita
+                    icones={icones}
+                    c={cartao}
+                    modelo={modelo}
+                    modo={modo}
+                    topo={topo}
+                    acoes={{
+                        salvarContato: () => (window.location.href = `/c/${cartao.slug}/contato.vcf`),
+                        compartilhar: () => setCompartilhar(true),
+                    }}
+                >
+                    {podeInstalar && (
+                        <button
+                            type="button"
+                            onClick={instalar}
+                            className="lk-botao mt-5 flex items-center gap-3 rounded-2xl p-4 text-left"
+                            style={{ background: p.cartao, border: `1px dashed ${p.destaque}` }}
                         >
-                            <Smartphone className="size-5" />
-                        </span>
-                        <span className="flex-1">
-                            <strong className="block text-[15px]">Instalar na tela do celular</strong>
-                            <span className="text-sm" style={{ color: p.suave }}>
-                                Fica como um app: abre em tela cheia, até sem internet.
+                            <span
+                                className="flex size-11 shrink-0 items-center justify-center rounded-xl"
+                                style={{ background: p.destaque, color: p.destaque_texto }}
+                            >
+                                <Smartphone className="size-5" />
                             </span>
-                        </span>
-                    </button>
-                )}
+                            <span className="flex-1">
+                                <strong className="block text-[15px]">Instalar na tela do celular</strong>
+                                <span className="text-sm" style={{ color: p.suave }}>
+                                    Fica como um app: abre em tela cheia, até sem internet.
+                                </span>
+                            </span>
+                        </button>
+                    )}
 
-                {flash?.sucesso && (
-                    <p
-                        className="mt-5 flex items-center gap-2 rounded-2xl p-4 text-sm font-medium"
-                        style={{ background: p.icone_fundo, color: p.texto }}
-                    >
-                        <Check className="size-5 shrink-0" style={{ color: p.destaque }} /> {flash.sucesso}
-                    </p>
-                )}
+                    {flash?.sucesso && (
+                        <p
+                            className="mt-5 flex items-center gap-2 rounded-2xl p-4 text-sm font-medium"
+                            style={{ background: p.icone_fundo, color: p.texto }}
+                        >
+                            <Check className="size-5 shrink-0" style={{ color: p.destaque }} /> {flash.sucesso}
+                        </p>
+                    )}
 
-                {cartao.leadForm && !flash?.sucesso && <FormContato cartao={cartao} p={p} aberto={formAberto} abrir={() => setFormAberto(true)} />}
-            </CartaoVisita>
+                    {cartao.leadForm && !flash?.sucesso && (
+                        <FormContato cartao={cartao} p={p} aberto={formAberto} abrir={() => setFormAberto(true)} />
+                    )}
+                </CartaoVisita>
+            </MolduraPublica>
 
             {/* faixa de instalação (estilo app) */}
             {mostrarFaixa && (

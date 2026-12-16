@@ -15,11 +15,11 @@ class Organization extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'owner_id', 'personal', 'plan', 'plan_expires_at', 'plan_period', 'plan_reminded_at'];
+    protected $fillable = ['name', 'slug', 'owner_id', 'personal', 'plan', 'plan_expires_at', 'plan_period', 'plan_reminded_at', 'brand', 'brand_logo_path'];
 
     protected function casts(): array
     {
-        return ['personal' => 'boolean', 'suspended_at' => 'datetime', 'plan_expires_at' => 'datetime', 'plan_reminded_at' => 'datetime'];
+        return ['personal' => 'boolean', 'suspended_at' => 'datetime', 'plan_expires_at' => 'datetime', 'plan_reminded_at' => 'datetime', 'brand' => 'array'];
     }
 
     public function owner(): BelongsTo
@@ -75,6 +75,11 @@ class Organization extends Model
     public function page(): HasOne
     {
         return $this->hasOne(Page::class);
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->brand_logo_path ? route('brand.logo', ['organization' => $this->id, 'v' => substr(md5($this->brand_logo_path), 0, 8)]) : null;
     }
 
     public function isSuspended(): bool

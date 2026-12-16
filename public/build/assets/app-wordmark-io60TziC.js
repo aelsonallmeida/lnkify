@@ -1,1 +1,0 @@
-import{j as a}from"./app-ByTy9dKs.js";import{c as s}from"./utils-jAU0Cazi.js";function e({className:r}){return a.jsxs("span",{className:s("font-extrabold tracking-tight",r),"aria-label":"LNKIFY",children:["LNK",a.jsx("span",{className:"text-brand",children:"IFY"})]})}export{e as A};

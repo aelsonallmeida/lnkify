@@ -34,7 +34,7 @@ class Cartoes
 
     public static function modelosParaFront(): array
     {
-        return collect(self::modelos())->map(fn ($m, $k) => ['chave' => $k, 'efeito' => null] + $m)->values()->all();
+        return collect(self::modelos())->map(fn ($m, $k) => $m + ['chave' => $k, 'efeito' => null])->values()->all();
     }
 
     /** Links prontos (tel:, wa.me, mailto:, mapas) — montados no servidor e validados. */
@@ -77,7 +77,8 @@ class Cartoes
         $base = [
             'id' => $c->id, 'slug' => $c->slug, 'url' => $c->url(),
             'name' => $c->name, 'role' => $c->role, 'company' => $c->company, 'about' => $c->about,
-            'foto' => $c->fotoUrl(), 'logo' => $c->logoUrl(),
+            'foto' => $c->fotoUrl(), 'logo' => $c->logoUrl() ?? (($c->custom['logo'] ?? false) ? $org->logoUrl() : null),
+            'custom' => $org->temRecurso('temas_pro') ? $c->custom : null,
             'phone' => $c->phone, 'whatsapp' => $c->whatsapp, 'email' => $c->email, 'website' => $c->website, 'address' => $c->address, 'pix' => $c->pix,
             'template' => $c->template, 'modeloEfetivo' => self::efetivo($c->template, $org), 'mode' => $c->mode,
             'leadForm' => $c->lead_form, 'showOnPage' => $c->show_on_page, 'published' => $c->published,
@@ -85,7 +86,7 @@ class Cartoes
             'links' => (object) self::links($c), 'redes' => self::redes($c),
         ];
         if (! $publico) {
-            $base += ['socials' => (object) ($c->socials ?? []), 'views' => $c->views, 'installs' => $c->installs, 'saves' => $c->saves, 'shares' => $c->shares];
+            $base += ['customSalvo' => $c->custom, 'logoProprio' => $c->logoUrl(), 'socials' => (object) ($c->socials ?? []), 'views' => $c->views, 'installs' => $c->installs, 'saves' => $c->saves, 'shares' => $c->shares];
         }
 
         return $base;

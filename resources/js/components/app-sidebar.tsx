@@ -7,6 +7,7 @@ import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
     Bell,
+    Brush,
     Building,
     Building2,
     Crown,
@@ -36,6 +37,7 @@ export function AppSidebar() {
                   { title: 'Minha página', url: route('studio.page'), icon: Smartphone },
                   { title: 'Cartão de visitas', url: route('studio.cards'), icon: IdCard },
                   { title: 'Temas', url: route('studio.page', { aba: 'aparencia' }), icon: Palette },
+                  { title: 'Identidade da marca', url: route('studio.brand'), icon: Brush },
                   { title: 'Figurinhas', url: route('studio.stickers'), icon: Sticker },
               ]
             : []),

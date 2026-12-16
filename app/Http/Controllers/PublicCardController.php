@@ -33,7 +33,7 @@ class PublicCardController extends Controller
 
         return Inertia::render('cartao-publico', [
             'cartao' => Cartoes::paraFront($c, $org, true),
-            'modelo' => ['chave' => $modelo, 'efeito' => null] + $def,
+            'modelo' => $def + ['chave' => $modelo, 'efeito' => null],
         ])->withViewData(['meta' => [
             'title' => $c->name.($c->role ? ' · '.$c->role : '').' | Cartão de visitas',
             'description' => Str::limit($c->about ?: trim(($c->role ?? '').' '.($c->company ? 'em '.$c->company : '')) ?: 'Meu cartão de visitas digital.', 160),

@@ -4,6 +4,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource/bebas-neue';
 
 import AppLogoIcon from '@/components/app-logo-icon';
+import { CORES_REDES, type ExtrasVisuais } from '@/lib/personalizacao';
 import { cn } from '@/lib/utils';
 import type { BotaoPagina, FonteTema, PaletaTema, RedePagina, TemaPagina } from '@/types';
 import { BadgeCheck, ChevronRight, IdCard, Moon, Sun } from 'lucide-react';
@@ -29,6 +30,7 @@ export interface PaginaTemaProps {
     cartaoUrl?: string | null;
     onAlternarModo?: () => void;
     className?: string;
+    extras?: ExtrasVisuais;
 }
 
 export const FONTES: Record<FonteTema, string> = {
@@ -66,7 +68,9 @@ function estiloBotao(tema: TemaPagina, p: PaletaTema, destaque: boolean, escuro:
                 : { border: '1px solid transparent', boxShadow: `0 10px 30px -12px ${p.destaque}` };
         return { background: p.destaque, color: p.destaque_texto, borderRadius: raio, ...extra };
     }
-    const base: CSSProperties = { background: p.botao_fundo, color: p.botao_texto, borderRadius: raio, border: `1px solid ${p.botao_borda}` };
+    /* borda sempre visível para delimitar o botão, mesmo quando o tema não define uma */
+    const borda = p.botao_borda === 'transparent' ? (escuro ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.12)') : p.botao_borda;
+    const base: CSSProperties = { background: p.botao_fundo, color: p.botao_texto, borderRadius: raio, border: `1px solid ${borda}` };
     switch (tema.estilo) {
         case 'sombra':
             return { ...base, boxShadow: escuro ? '0 6px 20px -8px rgba(0,0,0,.6)' : '0 6px 20px -10px rgba(15,23,42,.28)' };
@@ -83,7 +87,7 @@ function estiloBotao(tema: TemaPagina, p: PaletaTema, destaque: boolean, escuro:
         case 'brutal':
             return { ...base, border: `2px solid ${p.botao_borda}`, boxShadow: `4px 4px 0 ${p.botao_borda}` };
         case 'gradiente':
-            return { ...base, background: `linear-gradient(120deg, ${p.botao_fundo}, ${p.destaque}55)`, border: '1px solid transparent' };
+            return { ...base, background: `linear-gradient(120deg, ${p.botao_fundo}, ${p.destaque}55)` };
         case '3d':
             return { ...base, boxShadow: `0 5px 0 ${escuro ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.28)'}` };
         default:
@@ -179,11 +183,11 @@ function Efeito({ tema, escuro }: { tema: TemaPagina; escuro: boolean }) {
             );
         case 'synthwave':
             return (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] overflow-hidden" aria-hidden="true">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] overflow-hidden" aria-hidden="true">
                     <div
-                        className="absolute left-1/2 size-56 -translate-x-1/2 rounded-full"
+                        className="absolute left-1/2 size-48 -translate-x-1/2 rounded-full"
                         style={{
-                            top: '-2rem',
+                            top: '-1rem',
                             background: 'linear-gradient(180deg,#ffe066 0%,#ff8a3d 45%,#ff3fa4 100%)',
                             maskImage: 'repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 18px)',
                             opacity: escuro ? 0.85 : 0.6,
@@ -229,7 +233,10 @@ export default function PaginaTema({
     cartaoUrl,
     onAlternarModo,
     className,
+    extras = {},
 }: PaginaTemaProps) {
+    const coloridos = extras.icones === 'coloridos';
+    const raioFoto = extras.avatar === 'quadrado' ? '28%' : '9999px';
     const escuro = modo === 'escuro';
     const p = useMemo(() => paleta(tema, escuro, accent), [tema, escuro, accent]);
     const layout = tema.layout ?? 'classico';
@@ -241,14 +248,20 @@ export default function PaginaTema({
     const display = tema.titulo === 'display';
 
     const avatarEl = (anel: string) => (
-        <div className="lk-surgir relative">
+        <div className="lk-surgir relative flex flex-col items-center">
+            {extras.logo && <img src={extras.logo} alt="" className="mb-4 h-12 max-w-[220px] object-contain" />}
             <div
-                className="size-24 overflow-hidden rounded-full"
-                style={{ boxShadow: brutal ? `0 0 0 3px ${p.texto}, 5px 5px 0 ${p.texto}` : `0 0 0 4px ${anel}, 0 12px 32px -12px ${p.destaque}` }}
+                className="size-24 overflow-hidden"
+                style={{
+                    borderRadius: raioFoto,
+                    boxShadow: brutal ? `0 0 0 3px ${p.texto}, 5px 5px 0 ${p.texto}` : `0 0 0 4px ${anel}, 0 12px 32px -12px ${p.destaque}`,
+                }}
             >
                 {avatar ? <img src={avatar} alt="" className="size-full object-cover" /> : <Iniciais nome={titulo} p={p} />}
             </div>
-            {verificado && <BadgeCheck className="absolute -right-0.5 -bottom-0.5 size-7" style={{ fill: p.destaque, color: p.destaque_texto }} />}
+            {verificado && (
+                <BadgeCheck className="absolute right-[-2px] bottom-[-2px] size-7" style={{ fill: p.destaque, color: p.destaque_texto }} />
+            )}
         </div>
     );
 
@@ -293,9 +306,11 @@ export default function PaginaTema({
                                 aria-label={NOMES_REDES[r.rede] ?? r.rede}
                                 className="flex size-11 items-center justify-center rounded-full transition hover:scale-110"
                                 style={
-                                    brutal
-                                        ? { color: p.texto, background: p.botao_fundo, border: `2px solid ${p.texto}` }
-                                        : { color: p.texto, background: escuro ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)' }
+                                    coloridos && CORES_REDES[r.rede]
+                                        ? { color: '#ffffff', background: CORES_REDES[r.rede], boxShadow: `0 6px 16px -8px ${CORES_REDES[r.rede]}` }
+                                        : brutal
+                                          ? { color: p.texto, background: p.botao_fundo, border: `2px solid ${p.texto}` }
+                                          : { color: p.texto, background: escuro ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)' }
                                 }
                             >
                                 <Icone nome={r.rede} className="size-5" />
@@ -404,6 +419,15 @@ export default function PaginaTema({
             )}
             style={{ background: p.fundo, color: p.texto, fontFamily: FONTES[tema.fonte], colorScheme: escuro ? 'dark' : 'light' }}
         >
+            {extras.fundoImagem && (
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    aria-hidden="true"
+                    style={{ background: `center / cover no-repeat url("${extras.fundoImagem}")` }}
+                >
+                    <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${(extras.escurecer ?? 35) / 100})` }} />
+                </div>
+            )}
             <Efeito tema={tema} escuro={escuro} />
 
             {onAlternarModo && (
