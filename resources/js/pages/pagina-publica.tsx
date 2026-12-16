@@ -52,6 +52,8 @@ export default function PaginaPublica({ pagina, tema, botoes, redes, cartao }: P
                 subtitulo={pagina.subtitle}
                 bio={pagina.bio}
                 avatar={pagina.avatar}
+                capa={pagina.capa}
+                accent={pagina.accent}
                 botoes={botoes}
                 redes={redes}
                 marcaLnkify={pagina.marcaLnkify}

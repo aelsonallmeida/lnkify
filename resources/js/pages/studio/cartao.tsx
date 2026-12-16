@@ -710,7 +710,7 @@ export default function EditorCartao({
                             <div className="w-[340px] rounded-[2.75rem] bg-gradient-to-b from-zinc-700 to-zinc-900 p-2.5 shadow-2xl">
                                 <div className="relative h-[680px] overflow-hidden rounded-[2.25rem] bg-black">
                                     <div className="absolute top-2.5 left-1/2 z-30 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
-                                    <div className="h-full overflow-y-auto">{previa}</div>
+                                    <div className="lk-sem-entrada h-full overflow-y-auto">{previa}</div>
                                 </div>
                             </div>
                         </div>
@@ -739,7 +739,7 @@ export default function EditorCartao({
                             Fechar
                         </Button>
                     </div>
-                    <div className="mx-3 mb-3 flex-1 overflow-y-auto rounded-3xl">{previa}</div>
+                    <div className="lk-sem-entrada mx-3 mb-3 flex-1 overflow-y-auto rounded-3xl">{previa}</div>
                 </div>
             )}
 

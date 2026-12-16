@@ -211,7 +211,7 @@ export default function Welcome({ temas, planos }: { temas: TemaPagina[]; planos
     useRevelar();
     const porChave = (k: string) => temas.find((t) => t.chave === k) ?? temas[0];
     const [filtro, setFiltro] = useState<'todos' | 'gratis' | 'pro'>('todos');
-    const [temaVitrine, setTemaVitrine] = useState('aurora');
+    const [temaVitrine, setTemaVitrine] = useState('holografico');
     const [modoVitrine, setModoVitrine] = useState<'claro' | 'escuro'>('escuro');
     const [rolou, setRolou] = useState(false);
     const vitrineRef = useRef<HTMLDivElement>(null);
@@ -333,17 +333,17 @@ export default function Welcome({ temas, planos }: { temas: TemaPagina[]; planos
                     <div className="relative mx-auto h-[600px] w-full max-w-[560px]" aria-hidden="true">
                         <div className="absolute top-14 left-0 hidden -rotate-[8deg] opacity-80 sm:block">
                             <Celular className="scale-[.86]">
-                                <Demo tema={porChave('por-do-sol')} modo="claro" i={1} />
+                                <Demo tema={porChave('brutal')} modo="claro" i={1} />
                             </Celular>
                         </div>
                         <div className="absolute top-14 right-0 hidden rotate-[8deg] opacity-80 sm:block">
                             <Celular className="scale-[.86]">
-                                <Demo tema={porChave('ouro')} modo="escuro" i={2} />
+                                <Demo tema={porChave('synthwave')} modo="escuro" i={2} />
                             </Celular>
                         </div>
                         <div className="lk-flutua absolute top-0 left-1/2 z-10 -translate-x-1/2">
                             <Celular>
-                                <Demo tema={porChave('aurora')} modo="escuro" i={0} />
+                                <Demo tema={porChave('estrelas')} modo="escuro" i={0} />
                             </Celular>
                         </div>
                         <div

@@ -265,3 +265,40 @@
     .lk-texto-animado, .lk-flutua, .lk-letreiro { animation: none; }
     .lk-revelar { opacity: 1; transform: none; }
 }
+
+/* ---------- Fase 5: efeitos premium ---------- */
+@keyframes lk-piscar {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes lk-grade-andar {
+    from { background-position: 0 0; }
+    to { background-position: 0 40px; }
+}
+.lk-estrela {
+    position: absolute;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: lk-piscar 3s ease-in-out infinite;
+}
+.lk-holo {
+    background-size: 300% 300% !important;
+    animation: lk-gradiente 14s ease-in-out infinite;
+}
+.lk-synth-grade {
+    background-image: linear-gradient(var(--lk-linha) 2px, transparent 2px), linear-gradient(90deg, var(--lk-linha) 2px, transparent 2px);
+    background-size: 40px 40px;
+    transform: perspective(300px) rotateX(62deg);
+    transform-origin: top center;
+    animation: lk-grade-andar 1.6s linear infinite;
+    mask-image: linear-gradient(to bottom, transparent, #000 35%);
+}
+.lk-botao-brutal:hover { transform: translate(-2px, -2px) !important; }
+.lk-botao-3d:active { transform: translateY(3px) !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .lk-estrela, .lk-holo, .lk-synth-grade { animation: none; }
+}
+/* miniaturas: sem animação (muitas na mesma tela) */
+.lk-estatico, .lk-estatico * { animation: none !important; transition: none !important; }
+.lk-estatico *::after, .lk-estatico *::before { animation: none !important; }
+.lk-sem-entrada .lk-surgir { animation: none !important; }

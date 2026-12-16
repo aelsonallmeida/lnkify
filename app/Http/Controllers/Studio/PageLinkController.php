@@ -10,6 +10,7 @@ use App\Support\Tenancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -42,8 +43,36 @@ class PageLinkController extends Controller
         return back()->with('sucesso', 'Botão salvo.');
     }
 
+    public function imagem(Request $request, PageLink $link, Tenancy $tenancy): RedirectResponse
+    {
+        if (! $tenancy->current()->temRecurso('temas_pro')) {
+            return back()->with('erro', 'Imagem nos botões faz parte dos planos pagos.');
+        }
+        $request->validate(['imagem' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072', 'dimensions:min_width=80,min_height=80,max_width=6000,max_height=6000']], [], ['imagem' => 'imagem']);
+        $antiga = $link->image_path;
+        $link->update(['image_path' => $request->file('imagem')->store('botoes', 'local')]);
+        if ($antiga) {
+            Storage::disk('local')->delete($antiga);
+        }
+
+        return back()->with('sucesso', 'Imagem do botão atualizada.');
+    }
+
+    public function removerImagem(PageLink $link): RedirectResponse
+    {
+        if ($link->image_path) {
+            Storage::disk('local')->delete($link->image_path);
+            $link->update(['image_path' => null]);
+        }
+
+        return back();
+    }
+
     public function destroy(PageLink $link): RedirectResponse
     {
+        if ($link->image_path) {
+            Storage::disk('local')->delete($link->image_path);
+        }
         Audit::log('page.link_deleted', $link, ['rotulo' => $link->label]);
         $link->delete();
 

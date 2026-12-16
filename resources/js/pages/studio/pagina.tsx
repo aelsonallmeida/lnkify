@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import { ICONES, Icone, NOMES_REDES } from '@/components/lnkify-page/icones';
+import MiniaturaTema from '@/components/lnkify-page/miniatura-tema';
 import PaginaTema from '@/components/lnkify-page/pagina-tema';
 import { PageHeader } from '@/components/page-header';
 import { ModalUpgrade } from '@/components/planos/modal-upgrade';
@@ -23,6 +24,7 @@ import {
     ExternalLink,
     Eye,
     EyeOff,
+    ImagePlus,
     Lock,
     Monitor,
     Moon,
@@ -49,6 +51,7 @@ interface Botao {
     active: boolean;
     position: number;
     clicks: number;
+    image: string | null;
 }
 
 interface Props {
@@ -64,6 +67,12 @@ interface Props {
     pagamentoDisponivel: boolean;
     abaInicial: 'conteudo' | 'aparencia';
 }
+
+const EXEMPLO = [
+    { id: 1, label: 'Fale comigo no WhatsApp', icon: 'whatsapp', highlight: true },
+    { id: 2, label: 'Meu site', icon: 'site', highlight: false },
+    { id: 3, label: 'Instagram', icon: 'instagram', highlight: false },
+];
 
 const TIPOS = [
     { valor: 'link', nome: 'Link', dica: 'meusite.com.br' },
@@ -168,26 +177,6 @@ function Grafico({ estatisticas, abrirPlanos }: { estatisticas: Props['estatisti
     );
 }
 
-function MiniTema({ tema, modo }: { tema: TemaPagina; modo: 'claro' | 'escuro' }) {
-    const p = modo === 'escuro' ? tema.escuro : tema.claro;
-    const raio = tema.forma === 'pilula' ? 9999 : tema.forma === 'arredondado' ? 6 : 2;
-    const botao = (destaque = false) => ({
-        background: destaque ? p.destaque : p.botao_fundo === 'transparent' ? 'transparent' : p.botao_fundo,
-        border: `1px solid ${destaque ? 'transparent' : p.botao_borda === 'transparent' ? 'rgba(127,127,127,.15)' : p.botao_borda}`,
-        borderRadius: raio,
-    });
-    return (
-        <div className="flex aspect-[3/4] flex-col items-center gap-1.5 px-3 pt-4" style={{ background: p.fundo }}>
-            <div className="size-6 rounded-full" style={{ background: p.destaque }} />
-            <div className="h-1.5 w-12 rounded-full" style={{ background: p.texto, opacity: 0.8 }} />
-            <div className="mb-1 h-1 w-16 rounded-full" style={{ background: p.suave, opacity: 0.6 }} />
-            <div className="h-4 w-full" style={botao(true)} />
-            <div className="h-4 w-full" style={botao()} />
-            <div className="h-4 w-full" style={botao()} />
-        </div>
-    );
-}
-
 export default function EditorPagina({
     pagina,
     botoes,
@@ -208,6 +197,7 @@ export default function EditorPagina({
         slug: pagina.slug,
         theme: pagina.theme,
         mode: pagina.mode as ModoPagina,
+        accent: pagina.accentSalvo ?? '',
         socials: Object.fromEntries(redes.map((r) => [r, pagina.socials[r] ?? ''])) as Record<string, string>,
         published: pagina.published,
     });
@@ -221,6 +211,7 @@ export default function EditorPagina({
     const [slugStatus, setSlugStatus] = useState<'ok' | 'ocupado' | 'invalido' | null>(null);
     const [editando, setEditando] = useState<Botao | 'novo' | null>(null);
     const fotoRef = useRef<HTMLInputElement>(null);
+    const capaRef = useRef<HTMLInputElement>(null);
 
     const temaAtual = temas.find((t) => t.chave === form.data.theme) ?? temas[0];
     const temaBloqueado = temaAtual.plano === 'pro' && !temasPro;
@@ -258,8 +249,8 @@ export default function EditorPagina({
 
     const salvar = (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (temaBloqueado) {
-            setUpgrade(true); // experimentou um tema pago: na hora de aplicar, sugere o plano
+        if (temaBloqueado || (!temasPro && form.data.accent !== (pagina.accentSalvo ?? ''))) {
+            setUpgrade(true); // experimentou algo pago: na hora de aplicar, sugere o plano
             return;
         }
         form.patch(route('studio.page.update'), { preserveScroll: true });
@@ -306,7 +297,15 @@ export default function EditorPagina({
             subtitulo={form.data.subtitle}
             bio={form.data.bio}
             avatar={pagina.avatar}
-            botoes={ativos.map((b) => ({ id: b.id, label: b.label, icon: b.icon, highlight: b.highlight }))}
+            capa={pagina.capa}
+            accent={form.data.accent || null}
+            botoes={ativos.map((b) => ({
+                id: b.id,
+                label: b.label,
+                icon: b.icon,
+                highlight: b.highlight,
+                image: pagina.imagensBotoes ? b.image : null,
+            }))}
             redes={redesPrevia}
             marcaLnkify={pagina.marcaLnkify}
             verificado={pagina.verificado}
@@ -666,6 +665,106 @@ export default function EditorPagina({
 
                         {aba === 'aparencia' && (
                             <div className="space-y-6">
+                                <section className="surface grid gap-5 p-5 md:grid-cols-2 md:p-6">
+                                    <div className="space-y-3">
+                                        <div>
+                                            <h2 className="font-semibold">Foto de capa</h2>
+                                            <p className="text-muted-foreground text-sm">
+                                                Aparece no topo dos temas com capa (Café, Rosé, Noite estrelada) e grande nos temas Magazine e
+                                                Esporte.
+                                            </p>
+                                        </div>
+                                        <div
+                                            className="bg-muted relative aspect-[16/7] overflow-hidden rounded-xl"
+                                            style={pagina.capa ? { background: `center / cover url("${pagina.capa}")` } : undefined}
+                                        >
+                                            {!pagina.capa && (
+                                                <span className="text-muted-foreground absolute inset-0 flex items-center justify-center text-sm">
+                                                    Sem foto — usa o gradiente do tema
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={!pode.editar}
+                                                onClick={() => capaRef.current?.click()}
+                                            >
+                                                <ImagePlus className="size-4" /> {pagina.capa ? 'Trocar capa' : 'Enviar capa'}
+                                            </Button>
+                                            {pagina.capa && pode.editar && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => router.delete(route('studio.page.cover.destroy'), { preserveScroll: true })}
+                                                >
+                                                    Remover
+                                                </Button>
+                                            )}
+                                        </div>
+                                        <input
+                                            ref={capaRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            className="hidden"
+                                            onChange={(e) =>
+                                                e.target.files?.[0] &&
+                                                router.post(
+                                                    route('studio.page.cover'),
+                                                    { capa: e.target.files[0] },
+                                                    { forceFormData: true, preserveScroll: true },
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div>
+                                            <h2 className="flex items-center gap-2 font-semibold">
+                                                Cor de destaque {!temasPro && <Badge className="bg-brand border-0 text-white">PRO</Badge>}
+                                            </h2>
+                                            <p className="text-muted-foreground text-sm">
+                                                Troca a cor dos botões em destaque e da foto pela cor da sua marca.
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {['', '#2f7bff', '#8b5cf6', '#e11d48', '#f97316', '#eab308', '#16a34a', '#0d9488', '#111827'].map((c) => (
+                                                <button
+                                                    key={c || 'tema'}
+                                                    type="button"
+                                                    disabled={!pode.editar}
+                                                    onClick={() => form.setData('accent', c)}
+                                                    title={c || 'Cor do tema'}
+                                                    className={cn(
+                                                        'size-9 rounded-full border-2 transition',
+                                                        form.data.accent === c ? 'border-primary scale-110' : 'border-transparent',
+                                                    )}
+                                                    style={{ background: c || 'conic-gradient(#22d3ee,#8b5cf6,#e11d48,#22d3ee)' }}
+                                                />
+                                            ))}
+                                            <label
+                                                className="relative flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border text-xs"
+                                                title="Escolher outra cor"
+                                            >
+                                                +
+                                                <input
+                                                    type="color"
+                                                    className="absolute inset-0 cursor-pointer opacity-0"
+                                                    value={form.data.accent || '#2f7bff'}
+                                                    disabled={!pode.editar}
+                                                    onChange={(e) => form.setData('accent', e.target.value)}
+                                                />
+                                            </label>
+                                        </div>
+                                        <p className="text-muted-foreground text-xs">
+                                            {form.data.accent ? `Cor escolhida: ${form.data.accent}` : 'Usando a cor do tema.'}
+                                        </p>
+                                        <InputError message={(form.errors as Record<string, string>).accent} />
+                                    </div>
+                                </section>
+
                                 <section className="surface space-y-4 p-5 md:p-6">
                                     <div>
                                         <h2 className="font-semibold">Modo de cor</h2>
@@ -710,7 +809,7 @@ export default function EditorPagina({
                                         </div>
                                         {seletorModoPrevia}
                                     </div>
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                                         {temas.map((t) => {
                                             const bloqueado = t.plano === 'pro' && !temasPro;
                                             const ativo = form.data.theme === t.chave;
@@ -726,7 +825,21 @@ export default function EditorPagina({
                                                     )}
                                                 >
                                                     <div className="relative">
-                                                        <MiniTema tema={t} modo={modoPrevia} />
+                                                        <MiniaturaTema
+                                                            tema={t}
+                                                            modo={modoPrevia}
+                                                            titulo={form.data.title || 'Seu nome'}
+                                                            subtitulo={form.data.subtitle}
+                                                            avatar={pagina.avatar}
+                                                            capa={pagina.capa}
+                                                            botoes={(ativos.length ? ativos : EXEMPLO).map((b) => ({
+                                                                id: b.id,
+                                                                label: b.label,
+                                                                icon: b.icon,
+                                                                highlight: b.highlight,
+                                                            }))}
+                                                            redes={redesPrevia}
+                                                        />
                                                         {t.plano === 'pro' && (
                                                             <span className="bg-brand absolute top-2 right-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white">
                                                                 {bloqueado ? <Lock className="size-3" /> : <Crown className="size-3" />} PRO
@@ -776,7 +889,7 @@ export default function EditorPagina({
                             <div className="w-[340px] rounded-[2.75rem] bg-gradient-to-b from-zinc-700 to-zinc-900 p-2.5 shadow-2xl dark:from-zinc-600 dark:to-zinc-800">
                                 <div className="relative h-[680px] overflow-hidden rounded-[2.25rem] bg-black">
                                     <div className="absolute top-2.5 left-1/2 z-20 h-6 w-24 -translate-x-1/2 rounded-full bg-black" />
-                                    <div className="h-full overflow-y-auto">{previa}</div>
+                                    <div className="lk-sem-entrada h-full overflow-y-auto">{previa}</div>
                                 </div>
                             </div>
                         </div>
@@ -812,11 +925,20 @@ export default function EditorPagina({
                             <X className="size-4" />
                         </Button>
                     </div>
-                    <div className="mx-3 mb-3 flex-1 overflow-y-auto rounded-3xl">{previa}</div>
+                    <div className="lk-sem-entrada mx-3 mb-3 flex-1 overflow-y-auto rounded-3xl">{previa}</div>
                 </div>
             )}
 
-            <DialogoBotao editando={editando} icones={icones} fechar={() => setEditando(null)} />
+            <DialogoBotao
+                editando={editando}
+                icones={icones}
+                fechar={() => setEditando(null)}
+                podeImagem={pagina.imagensBotoes}
+                pedirUpgrade={() => {
+                    setEditando(null);
+                    setUpgrade(true);
+                }}
+            />
             <ModalUpgrade
                 aberto={upgrade}
                 fechar={() => setUpgrade(false)}
@@ -831,7 +953,20 @@ export default function EditorPagina({
     );
 }
 
-function DialogoBotao({ editando, icones, fechar }: { editando: Botao | 'novo' | null; icones: string[]; fechar: () => void }) {
+function DialogoBotao({
+    editando,
+    icones,
+    fechar,
+    podeImagem,
+    pedirUpgrade,
+}: {
+    editando: Botao | 'novo' | null;
+    icones: string[];
+    fechar: () => void;
+    podeImagem: boolean;
+    pedirUpgrade: () => void;
+}) {
+    const imagemRef = useRef<HTMLInputElement>(null);
     const novo = editando === 'novo';
     const atual = editando && editando !== 'novo' ? editando : null;
     const form = useForm<{ type: Botao['type']; label: string; value: string; icon: string; highlight: boolean; active: boolean }>({
@@ -931,6 +1066,61 @@ function DialogoBotao({ editando, icones, fechar }: { editando: Botao | 'novo' |
                             ))}
                         </select>
                     </div>
+                    {atual && (
+                        <div className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                            <div className="bg-muted flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+                                {atual.image ? (
+                                    <img src={atual.image} alt="" className="size-full object-cover" />
+                                ) : (
+                                    <ImagePlus className="text-muted-foreground size-5" />
+                                )}
+                            </div>
+                            <div className="flex-1">
+                                <strong className="flex items-center gap-1.5">
+                                    Imagem do botão {!podeImagem && <Badge className="bg-brand border-0 text-white">PRO</Badge>}
+                                </strong>
+                                <span className="text-muted-foreground block text-xs">
+                                    Miniatura ao lado do texto. Com “Destacar”, vira um cartão grande com a imagem.
+                                </span>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => (podeImagem ? imagemRef.current?.click() : pedirUpgrade())}
+                                >
+                                    {atual.image ? 'Trocar' : 'Enviar'}
+                                </Button>
+                                {atual.image && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() =>
+                                            router.delete(route('studio.links.image.destroy', atual.id), { preserveScroll: true, onSuccess: fechar })
+                                        }
+                                    >
+                                        Remover
+                                    </Button>
+                                )}
+                            </div>
+                            <input
+                                ref={imagemRef}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="hidden"
+                                onChange={(e) =>
+                                    e.target.files?.[0] &&
+                                    router.post(
+                                        route('studio.links.image', atual.id),
+                                        { imagem: e.target.files[0] },
+                                        { forceFormData: true, preserveScroll: true, onSuccess: fechar },
+                                    )
+                                }
+                            />
+                        </div>
+                    )}
                     <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm">
                         <input
                             type="checkbox"

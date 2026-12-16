@@ -55,6 +55,10 @@ class Planos
     /** Plano em vigor: se venceu e passou a tolerância, vale o Grátis. */
     public static function efetivo(Organization $org): string
     {
+        /* o administrador master usa tudo, para montar demonstrações e testar */
+        if ($org->owner?->is_super_admin) {
+            return array_key_last(config('planos.lista'));
+        }
         if ($org->plan === 'free' || ! self::existe($org->plan)) {
             return 'free';
         }

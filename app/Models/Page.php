@@ -24,7 +24,7 @@ class Page extends Model
         'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'cartao', 'cartoes', 'c', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
     ];
 
-    protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'theme', 'mode', 'socials', 'published'];
+    protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'cover_path', 'accent', 'theme', 'mode', 'socials', 'published'];
 
     protected function casts(): array
     {
@@ -93,6 +93,11 @@ class Page extends Model
     public function urlPublica(): string
     {
         return url($this->slug);
+    }
+
+    public function capaUrl(): ?string
+    {
+        return $this->cover_path ? route('pages.cover', ['slug' => $this->slug, 'v' => substr(md5($this->cover_path), 0, 8)]) : null;
     }
 
     public function avatarUrl(): ?string

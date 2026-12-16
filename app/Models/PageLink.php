@@ -15,11 +15,16 @@ class PageLink extends Model
 
     public const ICONES = ['link', 'site', 'whatsapp', 'instagram', 'youtube', 'tiktok', 'linkedin', 'facebook', 'x', 'email', 'telefone', 'loja', 'agenda', 'musica', 'estrela', 'localizacao', 'github', 'pix', 'telegram', 'kwai', 'threads', 'pinterest', 'twitch', 'discord', 'spotify', 'canal_whatsapp', 'podcast', 'curso', 'cardapio', 'presente'];
 
-    protected $fillable = ['type', 'label', 'value', 'url', 'icon', 'highlight', 'active', 'position'];
+    protected $fillable = ['type', 'label', 'value', 'url', 'icon', 'image_path', 'highlight', 'active', 'position'];
 
     protected function casts(): array
     {
         return ['highlight' => 'boolean', 'active' => 'boolean'];
+    }
+
+    public function imagemUrl(): ?string
+    {
+        return $this->image_path ? route('pages.link_image', ['link' => $this->id, 'v' => substr(md5($this->image_path), 0, 8)]) : null;
     }
 
     public function page(): BelongsTo

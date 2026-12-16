@@ -74,6 +74,8 @@ export interface Paginado<T> {
 export type ModoPagina = 'auto' | 'claro' | 'escuro';
 
 export interface PaletaTema {
+    cartao?: string;
+    capa?: string;
     fundo: string;
     texto: string;
     suave: string;
@@ -84,15 +86,19 @@ export interface PaletaTema {
     destaque_texto: string;
 }
 
+export type FonteTema = 'sans' | 'serif' | 'mono' | 'moderna' | 'elegante' | 'grotesca' | 'display';
+
 export interface TemaPagina {
     chave: string;
     nome: string;
     plano: 'gratis' | 'pro';
     descricao: string;
-    fonte: 'sans' | 'serif' | 'mono';
+    layout?: 'classico' | 'capa' | 'hero' | 'cartao';
+    fonte: FonteTema;
+    titulo?: FonteTema;
     forma: 'pilula' | 'arredondado' | 'quadrado';
-    estilo: 'solido' | 'sombra' | 'contorno' | 'vidro' | 'neon';
-    efeito: 'aurora' | 'grade' | 'brilho' | null;
+    estilo: 'solido' | 'sombra' | 'contorno' | 'vidro' | 'neon' | 'brutal' | 'gradiente' | '3d';
+    efeito: 'aurora' | 'grade' | 'brilho' | 'estrelas' | 'holografico' | 'synthwave' | 'pontos' | null;
     claro: PaletaTema;
     escuro: PaletaTema;
 }
@@ -103,6 +109,7 @@ export interface BotaoPagina {
     icon: string;
     highlight: boolean;
     href?: string;
+    image?: string | null;
 }
 
 export interface RedePagina {
@@ -116,6 +123,10 @@ export interface DadosPagina {
     subtitle: string | null;
     bio: string | null;
     avatar: string | null;
+    capa: string | null;
+    accent: string | null;
+    accentSalvo: string | null;
+    imagensBotoes: boolean;
     theme: string;
     temaEfetivo: string;
     mode: ModoPagina;

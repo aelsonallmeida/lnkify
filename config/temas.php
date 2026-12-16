@@ -4,10 +4,12 @@
 | Temas da Lnkify Page.
 | plano: 'gratis' (todos os planos) ou 'pro' (planos pagos).
 | Cada tema tem paleta para o modo claro e para o escuro.
-|   fonte:  sans | serif | mono
+|   layout: classico | capa (faixa/foto de capa) | hero (foto grande no topo) | cartao (conteúdo num cartão flutuante)
+|   fonte/titulo: sans | serif | mono | moderna (Outfit) | elegante (Playfair) | grotesca (Space Grotesk) | display (Bebas Neue)
 |   forma:  pilula | arredondado | quadrado
-|   estilo: solido | sombra | contorno | vidro | neon
-|   efeito: null | aurora | grade | brilho
+|   estilo: solido | sombra | contorno | vidro | neon | brutal | gradiente | 3d
+|   efeito: null | aurora | grade | brilho | estrelas | holografico | synthwave | pontos
+|   paleta.capa (opcional): fundo da faixa de capa quando não há foto de capa
 | Os valores são CSS fixos daqui (nunca vêm do cliente).
 */
 
@@ -157,6 +159,62 @@ return [
                 'botao_fundo' => '#efe8dc', 'botao_texto' => '#171412', 'botao_borda' => 'transparent',
                 'destaque' => '#e07a4a', 'destaque_texto' => '#171412',
             ],
+        ],
+
+        /* ---------- Fase 5: temas com layout premium ---------- */
+        'natureza' => [
+            'nome' => 'Natureza', 'plano' => 'gratis', 'descricao' => 'Verde orgânico num cartão flutuante.',
+            'layout' => 'cartao', 'fonte' => 'moderna', 'titulo' => 'moderna', 'forma' => 'arredondado', 'estilo' => 'solido', 'efeito' => 'pontos',
+            'claro' => ['fundo' => '#e7efe3', 'texto' => '#1f3320', 'suave' => '#5a6f57', 'botao_fundo' => '#2f5d34', 'botao_texto' => '#f3f8ef', 'botao_borda' => 'transparent', 'destaque' => '#c2683a', 'destaque_texto' => '#ffffff', 'cartao' => '#fbfdf9', 'capa' => 'linear-gradient(135deg,#7fa37a,#2f5d34)'],
+            'escuro' => ['fundo' => '#0f1a10', 'texto' => '#e8f2e3', 'suave' => '#9fb59a', 'botao_fundo' => '#9bc48f', 'botao_texto' => '#0f1a10', 'botao_borda' => 'transparent', 'destaque' => '#e59866', 'destaque_texto' => '#1b0d04', 'cartao' => '#162418', 'capa' => 'linear-gradient(135deg,#2f5d34,#0f1a10)'],
+        ],
+        'cafe' => [
+            'nome' => 'Café', 'plano' => 'gratis', 'descricao' => 'Tons quentes e serifa aconchegante.',
+            'layout' => 'capa', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'arredondado', 'estilo' => 'sombra', 'efeito' => null,
+            'claro' => ['fundo' => '#f6efe6', 'texto' => '#2b1d14', 'suave' => '#7b6352', 'botao_fundo' => '#fffaf3', 'botao_texto' => '#2b1d14', 'botao_borda' => '#ead9c6', 'destaque' => '#7a4b2a', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#c79a6b,#7a4b2a)'],
+            'escuro' => ['fundo' => '#17100b', 'texto' => '#f3e6d8', 'suave' => '#bfa58c', 'botao_fundo' => '#24180f', 'botao_texto' => '#f3e6d8', 'botao_borda' => '#3a2819', 'destaque' => '#d9a273', 'destaque_texto' => '#1a0f07', 'capa' => 'linear-gradient(135deg,#7a4b2a,#2b1d14)'],
+        ],
+        'magazine' => [
+            'nome' => 'Magazine', 'plano' => 'pro', 'descricao' => 'Capa de revista: sua foto grande no topo.',
+            'layout' => 'hero', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'quadrado', 'estilo' => 'contorno', 'efeito' => null,
+            'claro' => ['fundo' => '#f7f3ec', 'texto' => '#141210', 'suave' => '#6b645b', 'botao_fundo' => 'transparent', 'botao_texto' => '#141210', 'botao_borda' => '#141210', 'destaque' => '#141210', 'destaque_texto' => '#f7f3ec', 'capa' => 'linear-gradient(160deg,#3a3229,#141210)'],
+            'escuro' => ['fundo' => '#0e0d0c', 'texto' => '#f4efe7', 'suave' => '#a8a096', 'botao_fundo' => 'transparent', 'botao_texto' => '#f4efe7', 'botao_borda' => '#f4efe7', 'destaque' => '#f4efe7', 'destaque_texto' => '#0e0d0c', 'capa' => 'linear-gradient(160deg,#3a3229,#0e0d0c)'],
+        ],
+        'brutal' => [
+            'nome' => 'Brutal', 'plano' => 'pro', 'descricao' => 'Neo-brutalismo: contorno grosso e sombra dura.',
+            'layout' => 'classico', 'fonte' => 'grotesca', 'titulo' => 'grotesca', 'forma' => 'arredondado', 'estilo' => 'brutal', 'efeito' => null,
+            'claro' => ['fundo' => '#ffe14d', 'texto' => '#0a0a0a', 'suave' => '#3d3a1f', 'botao_fundo' => '#ffffff', 'botao_texto' => '#0a0a0a', 'botao_borda' => '#0a0a0a', 'destaque' => '#ff5c8a', 'destaque_texto' => '#0a0a0a'],
+            'escuro' => ['fundo' => '#141414', 'texto' => '#f5f5f5', 'suave' => '#b5b5b5', 'botao_fundo' => '#c6ff3d', 'botao_texto' => '#0a0a0a', 'botao_borda' => '#f5f5f5', 'destaque' => '#ff5c8a', 'destaque_texto' => '#0a0a0a'],
+        ],
+        'holografico' => [
+            'nome' => 'Holográfico', 'plano' => 'pro', 'descricao' => 'Gradiente iridescente em movimento.',
+            'layout' => 'classico', 'fonte' => 'moderna', 'titulo' => 'moderna', 'forma' => 'pilula', 'estilo' => 'vidro', 'efeito' => 'holografico',
+            'claro' => ['fundo' => 'linear-gradient(120deg,#fbc2eb,#a6c1ee,#c2e9fb,#d4fc79,#fbc2eb)', 'texto' => '#1b1340', 'suave' => '#4b4373', 'botao_fundo' => 'rgba(255,255,255,.55)', 'botao_texto' => '#1b1340', 'botao_borda' => 'rgba(255,255,255,.9)', 'destaque' => '#1b1340', 'destaque_texto' => '#ffffff'],
+            'escuro' => ['fundo' => 'linear-gradient(120deg,#41295a,#2f0743,#0f3443,#34e89e33,#41295a)', 'texto' => '#f5f0ff', 'suave' => '#cbbfe6', 'botao_fundo' => 'rgba(255,255,255,.1)', 'botao_texto' => '#f5f0ff', 'botao_borda' => 'rgba(255,255,255,.25)', 'destaque' => '#f5f0ff', 'destaque_texto' => '#1b1340'],
+        ],
+        'estrelas' => [
+            'nome' => 'Noite estrelada', 'plano' => 'pro', 'descricao' => 'Céu com estrelas piscando.',
+            'layout' => 'capa', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'pilula', 'estilo' => 'vidro', 'efeito' => 'estrelas',
+            'claro' => ['fundo' => 'linear-gradient(180deg,#c7d2fe,#eef2ff)', 'texto' => '#1e1b4b', 'suave' => '#4c4a7a', 'botao_fundo' => 'rgba(255,255,255,.6)', 'botao_texto' => '#1e1b4b', 'botao_borda' => 'rgba(255,255,255,.9)', 'destaque' => '#4338ca', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(180deg,#312e81,#6366f1)'],
+            'escuro' => ['fundo' => 'radial-gradient(120% 70% at 50% 0%,#1e1b4b,#050414 70%)', 'texto' => '#eef2ff', 'suave' => '#a5b4fc', 'botao_fundo' => 'rgba(255,255,255,.07)', 'botao_texto' => '#eef2ff', 'botao_borda' => 'rgba(165,180,252,.3)', 'destaque' => '#fde68a', 'destaque_texto' => '#1e1b4b', 'capa' => 'linear-gradient(180deg,#050414,#1e1b4b)'],
+        ],
+        'synthwave' => [
+            'nome' => 'Retrô 80', 'plano' => 'pro', 'descricao' => 'Sol neon e grade synthwave.',
+            'layout' => 'classico', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => 'neon', 'efeito' => 'synthwave',
+            'claro' => ['fundo' => 'linear-gradient(180deg,#ffd1f0 0%,#ffe9c7 55%,#fff5ea 100%)', 'texto' => '#3b0a45', 'suave' => '#7c3a83', 'botao_fundo' => 'rgba(255,255,255,.8)', 'botao_texto' => '#c2187a', 'botao_borda' => '#ff3fa4', 'destaque' => '#ff3fa4', 'destaque_texto' => '#ffffff'],
+            'escuro' => ['fundo' => 'linear-gradient(180deg,#120024 0%,#2a0845 55%,#3d0a4f 100%)', 'texto' => '#ffe9ff', 'suave' => '#f5a9e6', 'botao_fundo' => 'rgba(18,0,36,.6)', 'botao_texto' => '#5ff5ff', 'botao_borda' => '#ff3fa4', 'destaque' => '#ffb703', 'destaque_texto' => '#2a0845'],
+        ],
+        'rose' => [
+            'nome' => 'Rosé', 'plano' => 'pro', 'descricao' => 'Rosé gold delicado e elegante.',
+            'layout' => 'capa', 'fonte' => 'moderna', 'titulo' => 'elegante', 'forma' => 'pilula', 'estilo' => 'gradiente', 'efeito' => 'brilho',
+            'claro' => ['fundo' => '#fbf2ef', 'texto' => '#4a2a2a', 'suave' => '#8f6b66', 'botao_fundo' => '#f2c4b8', 'botao_texto' => '#4a2a2a', 'botao_borda' => 'transparent', 'destaque' => '#b76e79', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#f6d5c9,#b76e79)'],
+            'escuro' => ['fundo' => '#1a1012', 'texto' => '#f9e4de', 'suave' => '#cfa59c', 'botao_fundo' => '#5a2f35', 'botao_texto' => '#f9e4de', 'botao_borda' => 'transparent', 'destaque' => '#e8a598', 'destaque_texto' => '#2a1215', 'capa' => 'linear-gradient(135deg,#b76e79,#3a1d22)'],
+        ],
+        'esporte' => [
+            'nome' => 'Esporte', 'plano' => 'pro', 'descricao' => 'Forte e com energia: foto grande e letras de impacto.',
+            'layout' => 'hero', 'fonte' => 'grotesca', 'titulo' => 'display', 'forma' => 'quadrado', 'estilo' => '3d', 'efeito' => null,
+            'claro' => ['fundo' => '#f4f4f5', 'texto' => '#09090b', 'suave' => '#52525b', 'botao_fundo' => '#09090b', 'botao_texto' => '#ffffff', 'botao_borda' => 'transparent', 'destaque' => '#e11d48', 'destaque_texto' => '#ffffff', 'capa' => 'linear-gradient(135deg,#e11d48,#09090b)'],
+            'escuro' => ['fundo' => '#09090b', 'texto' => '#fafafa', 'suave' => '#a1a1aa', 'botao_fundo' => '#e11d48', 'botao_texto' => '#ffffff', 'botao_borda' => 'transparent', 'destaque' => '#facc15', 'destaque_texto' => '#09090b', 'capa' => 'linear-gradient(135deg,#9f1239,#09090b)'],
         ],
     ],
 ];

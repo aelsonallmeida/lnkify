@@ -51,6 +51,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('pagina', [PageController::class, 'update'])->name('studio.page.update');
         Route::post('pagina/foto', [PageController::class, 'avatar'])->name('studio.page.avatar');
         Route::delete('pagina/foto', [PageController::class, 'removerAvatar'])->name('studio.page.avatar.destroy');
+        Route::post('pagina/capa', [PageController::class, 'capa'])->name('studio.page.cover');
+        Route::delete('pagina/capa', [PageController::class, 'removerCapa'])->name('studio.page.cover.destroy');
+        Route::post('pagina/botoes/{link}/imagem', [PageLinkController::class, 'imagem'])->name('studio.links.image');
+        Route::delete('pagina/botoes/{link}/imagem', [PageLinkController::class, 'removerImagem'])->name('studio.links.image.destroy');
         Route::get('pagina/verificar-endereco', [PageController::class, 'verificarSlug'])->name('studio.page.slug');
         Route::post('pagina/botoes', [PageLinkController::class, 'store'])->name('studio.links.store');
         Route::post('pagina/botoes/ordem', [PageLinkController::class, 'reorder'])->name('studio.links.reorder');
@@ -128,6 +132,8 @@ Route::prefix('c/{slug}')->where(['slug' => '[a-z0-9-]{3,30}'])->group(function 
     Route::post('evento', [PublicCardController::class, 'evento'])->middleware('throttle:30,1')->name('cards.event');
     Route::post('contato', [PublicCardController::class, 'lead'])->middleware('throttle:5,1')->name('cards.lead');
 });
+Route::get('l/{link}/imagem', [PublicPageController::class, 'linkImage'])->whereNumber('link')->name('pages.link_image');
+Route::get('{slug}/capa', [PublicPageController::class, 'cover'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.cover');
 Route::get('l/{link}', [PublicPageController::class, 'click'])->whereNumber('link')->middleware('throttle:240,1')->name('pages.click');
 Route::get('{slug}/foto', [PublicPageController::class, 'avatar'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.avatar');
 Route::get('{slug}', [PublicPageController::class, 'show'])->where('slug', '[A-Za-z0-9-]{3,30}')->middleware('throttle:240,1')->name('pages.show');

@@ -42,7 +42,7 @@ class PublicPageController extends Controller
         $botoes = PageLink::withoutGlobalScope('organization')
             ->where('page_id', $page->id)->where('active', true)
             ->orderBy('position')->orderBy('id')->get()
-            ->map(fn (PageLink $l) => ['id' => $l->id, 'label' => $l->label, 'icon' => $l->icon, 'highlight' => $l->highlight, 'href' => route('pages.click', $l->id)])
+            ->map(fn (PageLink $l) => ['id' => $l->id, 'label' => $l->label, 'icon' => $l->icon, 'highlight' => $l->highlight, 'href' => route('pages.click', $l->id), 'image' => $dados['imagensBotoes'] ? $l->imagemUrl() : null])
             ->values();
 
         $tema = Temas::todos()[$dados['temaEfetivo']];
@@ -66,12 +66,29 @@ class PublicPageController extends Controller
         ]]);
     }
 
+    public function cover(string $slug): StreamedResponse
+    {
+        return $this->servir($this->encontrar($slug)->cover_path);
+    }
+
+    public function linkImage(int $link): StreamedResponse
+    {
+        $botao = PageLink::withoutGlobalScope('organization')->with('page.organization')->findOrFail($link);
+        abort_unless($botao->page && $botao->page->published && ! $botao->page->organization?->isSuspended(), 404);
+
+        return $this->servir($botao->image_path);
+    }
+
     public function avatar(string $slug): StreamedResponse
     {
-        $page = $this->encontrar($slug);
-        abort_unless($page->avatar_path && Storage::disk('local')->exists($page->avatar_path), 404);
+        return $this->servir($this->encontrar($slug)->avatar_path);
+    }
 
-        return Storage::disk('local')->response($page->avatar_path, null, [
+    private function servir(?string $caminho): StreamedResponse
+    {
+        abort_unless($caminho && Storage::disk('local')->exists($caminho), 404);
+
+        return Storage::disk('local')->response($caminho, null, [
             'Cache-Control' => 'public, max-age=604800',
             'X-Content-Type-Options' => 'nosniff',
             'Content-Disposition' => 'inline',

@@ -60,6 +60,7 @@ class PageController extends Controller
             'slug' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9-]+$/'],
             'theme' => ['required', 'string', Rule::in(array_keys(Temas::todos()))],
             'mode' => ['required', Rule::in(Page::MODOS)],
+            'accent' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'socials' => ['nullable', 'array'],
             'socials.*' => ['nullable', 'string', 'max:200'],
             'published' => ['sometimes', 'boolean'],
@@ -70,6 +71,10 @@ class PageController extends Controller
         $slug = strtolower($dados['slug']);
         if ($slug !== $page->slug && ! Page::slugDisponivel($slug, $page->id)) {
             throw ValidationException::withMessages(['slug' => Page::slugValido($slug) ? 'Este endereço já está em uso.' : 'Este endereço não pode ser usado.']);
+        }
+
+        if (! empty($dados['accent']) && strtolower($dados['accent']) !== strtolower((string) $page->accent) && ! $org->temRecurso('temas_pro')) {
+            throw ValidationException::withMessages(['accent' => 'Cor personalizada faz parte dos planos pagos.']);
         }
 
         if (! Temas::liberado($dados['theme'], $org)) {
@@ -95,6 +100,7 @@ class PageController extends Controller
             'slug' => $slug,
             'theme' => $dados['theme'],
             'mode' => $dados['mode'],
+            'accent' => ! empty($dados['accent']) ? strtolower($dados['accent']) : null,
             'socials' => $redes,
         ]);
         if (array_key_exists('published', $dados) && $request->user()->hasPermissionIn($org, 'content.publish')) {
@@ -126,6 +132,31 @@ class PageController extends Controller
         Audit::log('page.avatar_changed', $page);
 
         return back()->with('sucesso', 'Foto atualizada.');
+    }
+
+    public function capa(Request $request, Tenancy $tenancy): RedirectResponse
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        $request->validate(['capa' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:min_width=400,min_height=200,max_width=6000,max_height=6000']], [], ['capa' => 'foto de capa']);
+        $antigo = $page->cover_path;
+        $page->update(['cover_path' => $request->file('capa')->store('capas', 'local')]);
+        if ($antigo) {
+            Storage::disk('local')->delete($antigo);
+        }
+        Audit::log('page.avatar_changed', $page, ['capa' => true]);
+
+        return back()->with('sucesso', 'Foto de capa atualizada.');
+    }
+
+    public function removerCapa(Tenancy $tenancy): RedirectResponse
+    {
+        $page = Page::daOrganizacao($tenancy->current());
+        if ($page->cover_path) {
+            Storage::disk('local')->delete($page->cover_path);
+            $page->update(['cover_path' => null]);
+        }
+
+        return back();
     }
 
     public function removerAvatar(Tenancy $tenancy): RedirectResponse
@@ -177,6 +208,10 @@ class PageController extends Controller
             'subtitle' => $page->subtitle,
             'bio' => $page->bio,
             'avatar' => $page->avatarUrl(),
+            'capa' => $page->capaUrl(),
+            'accent' => $org->temRecurso('temas_pro') ? $page->accent : null,
+            'accentSalvo' => $page->accent,
+            'imagensBotoes' => $org->temRecurso('temas_pro'),
             'theme' => $page->theme,
             'temaEfetivo' => Temas::efetivo($page->theme, $org),
             'mode' => $page->mode,
@@ -191,7 +226,7 @@ class PageController extends Controller
 
     public static function botaoParaFront(PageLink $l): array
     {
-        return $l->only('id', 'type', 'label', 'value', 'icon', 'highlight', 'active', 'position', 'clicks');
+        return $l->only('id', 'type', 'label', 'value', 'icon', 'highlight', 'active', 'position', 'clicks') + ['image' => $l->imagemUrl()];
     }
 
     /** URL pública de uma rede social a partir do @usuário ou de um link completo. */
