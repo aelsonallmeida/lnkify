@@ -21,7 +21,7 @@ class Page extends Model
         'admin', 'api', 'app', 'auditoria', 'ajuda', 'blog', 'conta', 'contato', 'convite', 'criar-conta', 'dashboard',
         'entrar', 'equipe', 'login', 'logout', 'lnkify', 'notificacoes', 'organizacao', 'organizacoes', 'pagina', 'painel',
         'planos', 'precos', 'privacidade', 'recuperar-senha', 'redefinir-senha', 'sair', 'storage', 'studio', 'suporte',
-        'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
+        'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'cartao', 'cartoes', 'c', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
     ];
 
     protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'theme', 'mode', 'socials', 'published'];

@@ -70,5 +70,8 @@ class Audit
         'admin.settings_updated' => 'Alterou configurações da plataforma',
         'admin.campaign_sent' => 'Enviou uma campanha de e-mail',
         'account.unsubscribed' => 'Saiu da lista de campanhas',
+        'card.created' => 'Criou um cartão de visitas',
+        'card.updated' => 'Atualizou o cartão de visitas',
+        'card.deleted' => 'Removeu um cartão de visitas',
     ];
 }

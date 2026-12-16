@@ -8,6 +8,7 @@ interface Props {
     tema: TemaPagina;
     botoes: BotaoPagina[];
     redes: RedePagina[];
+    cartao: { url: string } | null;
 }
 
 function modoInicial(pagina: DadosPagina): 'claro' | 'escuro' {
@@ -22,7 +23,7 @@ function modoInicial(pagina: DadosPagina): 'claro' | 'escuro' {
 }
 
 /** Lnkify Page pública: feita primeiro para o celular. */
-export default function PaginaPublica({ pagina, tema, botoes, redes }: Props) {
+export default function PaginaPublica({ pagina, tema, botoes, redes, cartao }: Props) {
     const [modo, setModo] = useState<'claro' | 'escuro'>(() => modoInicial(pagina));
 
     useEffect(() => {
@@ -55,6 +56,7 @@ export default function PaginaPublica({ pagina, tema, botoes, redes }: Props) {
                 redes={redes}
                 marcaLnkify={pagina.marcaLnkify}
                 verificado={pagina.verificado}
+                cartaoUrl={cartao?.url}
                 onAlternarModo={alternar}
             />
         </>

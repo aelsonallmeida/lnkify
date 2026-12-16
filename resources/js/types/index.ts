@@ -149,3 +149,61 @@ export interface SituacaoPlano {
     emTolerancia: boolean;
     recursos: string[];
 }
+
+/* ---------- Cartão de visitas ---------- */
+export interface PaletaCartao {
+    fundo: string;
+    capa: string;
+    cartao: string;
+    texto: string;
+    suave: string;
+    destaque: string;
+    destaque_texto: string;
+    borda: string;
+    icone_fundo: string;
+}
+
+export interface ModeloCartao {
+    chave: string;
+    nome: string;
+    plano: 'gratis' | 'pro';
+    descricao: string;
+    layout: 'capa' | 'centro' | 'lateral';
+    fonte: 'sans' | 'serif' | 'mono';
+    efeito: 'brilho' | 'grade' | 'aurora' | 'vidro' | null;
+    claro: PaletaCartao;
+    escuro: PaletaCartao;
+}
+
+export interface CartaoDados {
+    id?: number;
+    slug: string;
+    url: string;
+    name: string;
+    role: string | null;
+    company: string | null;
+    about: string | null;
+    foto: string | null;
+    logo: string | null;
+    phone: string | null;
+    whatsapp: string | null;
+    email: string | null;
+    website: string | null;
+    address: string | null;
+    pix: string | null;
+    template: string;
+    modeloEfetivo: string;
+    mode: ModoPagina;
+    leadForm: boolean;
+    showOnPage: boolean;
+    published: boolean;
+    marcaLnkify: boolean;
+    verificado: boolean;
+    links: Partial<Record<'telefone' | 'whatsapp' | 'email' | 'site' | 'endereco', string>>;
+    redes: RedePagina[];
+    socials?: Record<string, string>;
+    views?: number;
+    installs?: number;
+    saves?: number;
+    shares?: number;
+}

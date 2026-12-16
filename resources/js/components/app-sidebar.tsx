@@ -11,6 +11,7 @@ import {
     Building2,
     Crown,
     History,
+    IdCard,
     LayoutDashboard,
     Megaphone,
     Palette,
@@ -33,6 +34,7 @@ export function AppSidebar() {
         ...(can('content.view')
             ? [
                   { title: 'Minha página', url: route('studio.page'), icon: Smartphone },
+                  { title: 'Cartão de visitas', url: route('studio.cards'), icon: IdCard },
                   { title: 'Temas', url: route('studio.page', { aba: 'aparencia' }), icon: Palette },
                   { title: 'Figurinhas', url: route('studio.stickers'), icon: Sticker },
               ]

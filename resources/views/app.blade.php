@@ -2,7 +2,7 @@
 <html lang="pt-BR" @class(['dark' => ($appearance ?? 'system') === 'dark'])>
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="color-scheme" content="light dark">
 @php
     $meta = array_merge([
@@ -11,14 +11,21 @@
         'image' => rtrim(config('app.url'), '/').'/compartilhar.jpg',
         'url' => rtrim(config('app.url'), '/'),
         'color' => '#070A1C',
+        'manifest' => '/site.webmanifest',
+        'apple_icon' => '/apple-touch-icon.png',
+        'app_title' => 'LNKIFY',
     ], $meta ?? []);
 @endphp
         <meta name="theme-color" content="{{ $meta['color'] }}">
         <meta name="description" content="{{ $meta['description'] }}">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="icon" href="/favicon.ico" sizes="48x48">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <link rel="manifest" href="/site.webmanifest">
+        <link rel="apple-touch-icon" href="{{ $meta['apple_icon'] }}">
+        <link rel="manifest" href="{{ $meta['manifest'] }}">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="{{ $meta['app_title'] }}">
         <meta property="og:site_name" content="Lnkify">
         <meta property="og:title" content="{{ $meta['title'] }}">
         <meta property="og:description" content="{{ $meta['description'] }}">

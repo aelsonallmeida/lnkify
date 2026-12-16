@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Studio\PageController;
+use App\Models\BusinessCard;
 use App\Models\Page;
 use App\Models\PageLink;
 use App\Support\Estatisticas;
@@ -47,8 +48,12 @@ class PublicPageController extends Controller
         $tema = Temas::todos()[$dados['temaEfetivo']];
         $descricao = Str::limit($page->bio ?: ($page->subtitle ?: 'Todos os meus links em um só lugar.'), 160);
 
+        $cartao = BusinessCard::withoutGlobalScope('organization')->where('organization_id', $org->id)
+            ->where('published', true)->where('show_on_page', true)->orderBy('id')->first(['slug', 'name']);
+
         return Inertia::render('pagina-publica', [
             'pagina' => $dados,
+            'cartao' => $cartao ? ['url' => url('c/'.$cartao->slug)] : null,
             'tema' => ['chave' => $dados['temaEfetivo']] + $tema,
             'botoes' => $botoes,
             'redes' => $redes,

@@ -1,7 +1,7 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { cn } from '@/lib/utils';
 import type { BotaoPagina, PaletaTema, RedePagina, TemaPagina } from '@/types';
-import { BadgeCheck, Moon, Sun } from 'lucide-react';
+import { BadgeCheck, IdCard, Moon, Sun } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { Icone, NOMES_REDES } from './icones';
 
@@ -18,6 +18,7 @@ export interface PaginaTemaProps {
     verificado?: boolean;
     /** Prévia: botões não navegam e a página não ocupa a tela inteira. */
     previa?: boolean;
+    cartaoUrl?: string | null;
     onAlternarModo?: () => void;
     className?: string;
 }
@@ -143,6 +144,7 @@ export default function PaginaTema({
     marcaLnkify = true,
     verificado = false,
     previa = false,
+    cartaoUrl,
     onAlternarModo,
     className,
 }: PaginaTemaProps) {
@@ -232,6 +234,21 @@ export default function PaginaTema({
                 )}
 
                 <ul className="mt-7 flex w-full flex-col gap-3">
+                    {cartaoUrl && (
+                        <li className="lk-surgir" style={{ animationDelay: '160ms' }}>
+                            <Botao
+                                {...(previa ? {} : { href: cartaoUrl })}
+                                className="lk-botao relative flex min-h-[58px] w-full items-center gap-3 overflow-hidden px-4 py-3 text-[15px] font-semibold"
+                                style={{ ...estiloBotao(tema, p, false, escuro), borderStyle: 'dashed' }}
+                            >
+                                <span className="flex size-8 shrink-0 items-center justify-center">
+                                    <IdCard className="size-5" />
+                                </span>
+                                <span className="flex-1 text-center leading-snug">Meu cartão de visitas</span>
+                                <span className="size-8 shrink-0" aria-hidden="true" />
+                            </Botao>
+                        </li>
+                    )}
                     {botoes.map((b, i) => (
                         <li key={b.id} className="lk-surgir" style={{ animationDelay: `${180 + i * 50}ms` }}>
                             <Botao

@@ -84,7 +84,11 @@ const RECURSOS = [
         grande: true,
     },
     { icone: Sticker, titulo: 'Figurinhas para destaques', texto: 'Capas prontas para os destaques do Instagram, no estilo da sua página.' },
-    { icone: IdCard, titulo: 'Redes e canais', texto: 'Instagram, TikTok, YouTube, Kwai, Telegram, canal do WhatsApp e mais 10.' },
+    {
+        icone: IdCard,
+        titulo: 'Cartão de visitas',
+        texto: 'Instala na tela do celular, abre em tela cheia e salva seu contato na agenda de quem recebe.',
+    },
     { icone: ShieldCheck, titulo: 'Seguro e rápido', texto: 'Páginas leves que abrem na hora no celular, com seus dados protegidos.' },
 ];
 

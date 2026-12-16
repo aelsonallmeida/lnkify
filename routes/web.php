@@ -9,8 +9,10 @@ use App\Http\Controllers\Organizacao\AuditController;
 use App\Http\Controllers\Organizacao\InvitationController;
 use App\Http\Controllers\Organizacao\MemberController;
 use App\Http\Controllers\Organizacao\OrganizationController;
+use App\Http\Controllers\PublicCardController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\Studio\AssinaturaController;
+use App\Http\Controllers\Studio\CartaoController;
 use App\Http\Controllers\Studio\FigurinhasController;
 use App\Http\Controllers\Studio\PageController;
 use App\Http\Controllers\Studio\PageLinkController;
@@ -62,6 +64,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('assinatura/retorno/{payment}', [AssinaturaController::class, 'retorno'])->name('assinatura.retorno');
     Route::post('assinatura/pagamentos/{payment}/verificar', [AssinaturaController::class, 'verificar'])->middleware('throttle:20,1')->name('billing.verify');
 
+    /* Cartão de visitas */
+    Route::get('cartao', [CartaoController::class, 'index'])->middleware('permissao:content.view')->name('studio.cards');
+    Route::middleware(['permissao:content.edit', 'throttle:120,1'])->group(function () {
+        Route::post('cartao', [CartaoController::class, 'store'])->name('studio.cards.store');
+        Route::patch('cartao/{card}', [CartaoController::class, 'update'])->name('studio.cards.update');
+        Route::delete('cartao/{card}', [CartaoController::class, 'destroy'])->name('studio.cards.destroy');
+        Route::post('cartao/{card}/imagem/{tipo}', [CartaoController::class, 'imagem'])->name('studio.cards.image');
+        Route::delete('cartao/{card}/imagem/{tipo}', [CartaoController::class, 'removerImagem'])->name('studio.cards.image.destroy');
+        Route::post('cartao/{card}/contatos/lidos', [CartaoController::class, 'marcarLidos'])->name('studio.cards.leads.read');
+    });
+    Route::get('cartao/{card}/contatos.csv', [CartaoController::class, 'exportar'])->middleware('permissao:content.view')->name('studio.cards.leads.export');
+
     /* Figurinhas para destaques do Instagram */
     Route::get('figurinhas', FigurinhasController::class)->name('studio.stickers');
 
@@ -102,6 +116,18 @@ require __DIR__.'/auth.php';
 Route::post('webhooks/mercadopago', [WebhookController::class, 'mercadoPago'])->middleware('throttle:120,1')->name('webhooks.mercadopago');
 Route::get('descadastrar/{user}', [CampanhaController::class, 'descadastrar'])->middleware('signed')->name('campaigns.unsubscribe');
 Route::post('descadastrar/{user}', [CampanhaController::class, 'confirmarDescadastro'])->middleware('signed')->name('campaigns.unsubscribe.confirm');
+/* Cartão de visitas público (instalável) */
+Route::prefix('c/{slug}')->where(['slug' => '[a-z0-9-]{3,30}'])->group(function () {
+    Route::get('/', [PublicCardController::class, 'show'])->middleware('throttle:240,1')->name('cards.show');
+    Route::get('manifest.webmanifest', [PublicCardController::class, 'manifest'])->name('cards.manifest');
+    Route::get('sw.js', [PublicCardController::class, 'serviceWorker'])->name('cards.sw');
+    Route::get('icone-{tamanho}.png', [PublicCardController::class, 'icon'])->whereNumber('tamanho')->name('cards.icon');
+    Route::get('foto', [PublicCardController::class, 'photo'])->name('cards.photo');
+    Route::get('logo', [PublicCardController::class, 'logo'])->name('cards.logo');
+    Route::get('contato.vcf', [PublicCardController::class, 'vcard'])->middleware('throttle:60,1')->name('cards.vcard');
+    Route::post('evento', [PublicCardController::class, 'evento'])->middleware('throttle:30,1')->name('cards.event');
+    Route::post('contato', [PublicCardController::class, 'lead'])->middleware('throttle:5,1')->name('cards.lead');
+});
 Route::get('l/{link}', [PublicPageController::class, 'click'])->whereNumber('link')->middleware('throttle:240,1')->name('pages.click');
 Route::get('{slug}/foto', [PublicPageController::class, 'avatar'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.avatar');
 Route::get('{slug}', [PublicPageController::class, 'show'])->where('slug', '[A-Za-z0-9-]{3,30}')->middleware('throttle:240,1')->name('pages.show');

@@ -16,13 +16,13 @@ return [
             'nome' => 'Grátis', 'mensal' => 0, 'anual' => 0, 'destaque' => false,
             'descricao' => 'Para começar agora.',
             'recursos' => [],
-            'lista' => ['Página com até 50 botões', 'Temas grátis com claro e escuro', 'Redes sociais e canais', 'Visitas e cliques (total)', 'Figurinhas básicas', 'Marca LNKIFY no rodapé'],
+            'lista' => ['Página com até 50 botões', 'Cartão de visitas instalável', 'Temas e modelos grátis (claro e escuro)', 'Redes sociais e canais', 'Visitas e cliques (total)', 'Figurinhas básicas', 'Marca LNKIFY no rodapé'],
         ],
         'start' => [
             'nome' => 'Start', 'mensal' => 9.90, 'anual' => 99.00, 'destaque' => false,
             'descricao' => 'Sua marca em primeiro lugar.',
             'recursos' => ['temas_pro', 'sem_marca', 'figurinhas_pro'],
-            'lista' => ['Tudo do Grátis', 'Todos os temas Pro', 'Sem a marca LNKIFY', 'Todas as figurinhas para destaques'],
+            'lista' => ['Tudo do Grátis', 'Todos os temas e modelos de cartão Pro', 'Sem a marca LNKIFY', 'Todas as figurinhas para destaques'],
         ],
         'pro' => [
             'nome' => 'Pro', 'mensal' => 19.90, 'anual' => 199.00, 'destaque' => true,
@@ -33,8 +33,8 @@ return [
         'loja' => [
             'nome' => 'Loja', 'mensal' => 29.90, 'anual' => 299.00, 'destaque' => false,
             'descricao' => 'Venda direto pela sua página.',
-            'recursos' => ['temas_pro', 'sem_marca', 'figurinhas_pro', 'verificado', 'estatisticas', 'loja'],
-            'lista' => ['Tudo do Pro', 'Lojinha com checkout Mercado Pago (em breve)', 'Dinheiro direto na sua conta', '0% de comissão LNKIFY'],
+            'recursos' => ['temas_pro', 'sem_marca', 'figurinhas_pro', 'verificado', 'estatisticas', 'loja', 'cartoes_equipe'],
+            'lista' => ['Tudo do Pro', 'Até 10 cartões (um para cada pessoa da equipe)', 'Lojinha com checkout Mercado Pago (em breve)', 'Dinheiro direto na sua conta', '0% de comissão LNKIFY'],
         ],
     ],
 ];
