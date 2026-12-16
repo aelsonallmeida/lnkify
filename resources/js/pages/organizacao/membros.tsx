@@ -3,7 +3,16 @@ import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,7 +24,13 @@ import { useState } from 'react';
 
 type Papel = { slug: string; name: string; description: string };
 interface Props {
-    membros: { id: number; usuario: { id: number; name: string; email: string; last_login_at: string | null }; papel: { slug: string; name: string }; desde: string; voce: boolean }[];
+    membros: {
+        id: number;
+        usuario: { id: number; name: string; email: string; last_login_at: string | null };
+        papel: { slug: string; name: string };
+        desde: string;
+        voce: boolean;
+    }[];
     convites: { id: number; email: string; papel: string; por: string | null; expira: string }[];
     papeis: Papel[];
     permissoes: { convidar: boolean; alterar: boolean; remover: boolean };
@@ -27,7 +42,13 @@ function Convidar({ papeis }: { papeis: Papel[] }) {
     const form = useForm({ email: '', role: papeis.find((p) => p.slug === 'editor')?.slug ?? papeis[0]?.slug ?? '' });
     const enviar = (e: React.FormEvent) => {
         e.preventDefault();
-        form.post(route('invitations.store'), { preserveScroll: true, onSuccess: () => { form.reset('email'); setAberto(false); } });
+        form.post(route('invitations.store'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset('email');
+                setAberto(false);
+            },
+        });
     };
     return (
         <Dialog open={aberto} onOpenChange={setAberto}>
@@ -44,7 +65,15 @@ function Convidar({ papeis }: { papeis: Papel[] }) {
                     </DialogHeader>
                     <div className="grid gap-2">
                         <Label htmlFor="email">E-mail</Label>
-                        <Input id="email" type="email" required autoFocus value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} placeholder="pessoa@empresa.com" />
+                        <Input
+                            id="email"
+                            type="email"
+                            required
+                            autoFocus
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                            placeholder="pessoa@empresa.com"
+                        />
                         <InputError message={form.errors.email} />
                     </div>
                     <div className="grid gap-2">
@@ -66,9 +95,13 @@ function Convidar({ papeis }: { papeis: Papel[] }) {
                     </div>
                     <DialogFooter className="gap-2">
                         <DialogClose asChild>
-                            <Button type="button" variant="secondary">Cancelar</Button>
+                            <Button type="button" variant="secondary">
+                                Cancelar
+                            </Button>
                         </DialogClose>
-                        <Button type="submit" disabled={form.processing}>Enviar convite</Button>
+                        <Button type="submit" disabled={form.processing}>
+                            Enviar convite
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -81,10 +114,18 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
         <AppLayout breadcrumbs={[{ title: 'Equipe', href: route('members.index') }]}>
             <Head title="Equipe" />
             <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-8">
-                <PageHeader titulo="Equipe" descricao="Quem tem acesso a esta organização e o que cada pessoa pode fazer." acoes={permissoes.convidar && !organizacaoPessoal ? <Convidar papeis={papeis} /> : null} />
+                <PageHeader
+                    titulo="Equipe"
+                    descricao="Quem tem acesso a esta organização e o que cada pessoa pode fazer."
+                    acoes={permissoes.convidar && !organizacaoPessoal ? <Convidar papeis={papeis} /> : null}
+                />
 
                 {organizacaoPessoal && (
-                    <EmptyState icon={Building2} titulo="Este é o seu espaço pessoal" texto="Para trabalhar em equipe, crie uma organização. Lá você convida pessoas e define o papel de cada uma.">
+                    <EmptyState
+                        icon={Building2}
+                        titulo="Este é o seu espaço pessoal"
+                        texto="Para trabalhar em equipe, crie uma organização. Lá você convida pessoas e define o papel de cada uma."
+                    >
                         <Button asChild>
                             <Link href={route('organizations.create')}>Criar organização</Link>
                         </Button>
@@ -93,7 +134,9 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
 
                 <section className="surface overflow-hidden">
                     <div className="border-b px-5 py-4">
-                        <h2 className="font-semibold">Membros <span className="text-muted-foreground font-normal">· {membros.length}</span></h2>
+                        <h2 className="font-semibold">
+                            Membros <span className="text-muted-foreground font-normal">· {membros.length}</span>
+                        </h2>
                     </div>
                     <ul className="divide-y">
                         {membros.map((m) => (
@@ -109,16 +152,25 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
                                         <p className="text-muted-foreground truncate text-sm">{m.usuario.email}</p>
                                     </div>
                                 </div>
-                                <p className="text-muted-foreground text-xs sm:w-36">Desde {data(m.desde)}<br />Último acesso: {relativo(m.usuario.last_login_at)}</p>
+                                <p className="text-muted-foreground text-xs sm:w-36">
+                                    Desde {data(m.desde)}
+                                    <br />
+                                    Último acesso: {relativo(m.usuario.last_login_at)}
+                                </p>
                                 <div className="flex items-center gap-2">
                                     {permissoes.alterar && !m.voce && m.papel.slug !== 'owner' ? (
-                                        <Select value={m.papel.slug} onValueChange={(v) => router.patch(route('members.update', m.id), { role: v }, { preserveScroll: true })}>
+                                        <Select
+                                            value={m.papel.slug}
+                                            onValueChange={(v) => router.patch(route('members.update', m.id), { role: v }, { preserveScroll: true })}
+                                        >
                                             <SelectTrigger className="w-40" aria-label={`Papel de ${m.usuario.name}`}>
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {papeis.map((p) => (
-                                                    <SelectItem key={p.slug} value={p.slug}>{p.name}</SelectItem>
+                                                    <SelectItem key={p.slug} value={p.slug}>
+                                                        {p.name}
+                                                    </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
@@ -130,7 +182,10 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
                                             variant="ghost"
                                             size="icon"
                                             aria-label={`Remover ${m.usuario.name}`}
-                                            onClick={() => confirm(`Remover ${m.usuario.name} da organização?`) && router.delete(route('members.destroy', m.id), { preserveScroll: true })}
+                                            onClick={() =>
+                                                confirm(`Remover ${m.usuario.name} da organização?`) &&
+                                                router.delete(route('members.destroy', m.id), { preserveScroll: true })
+                                            }
                                         >
                                             <Trash2 className="text-destructive size-4" />
                                         </Button>
@@ -147,7 +202,12 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
                             <h2 className="font-semibold">Convites pendentes</h2>
                         </div>
                         {convites.length === 0 ? (
-                            <EmptyState icon={Mail} titulo="Nenhum convite pendente" texto="Convites enviados e ainda não aceitos aparecem aqui." className="m-5" />
+                            <EmptyState
+                                icon={Mail}
+                                titulo="Nenhum convite pendente"
+                                texto="Convites enviados e ainda não aceitos aparecem aqui."
+                                className="m-5"
+                            />
                         ) : (
                             <ul className="divide-y">
                                 {convites.map((c) => (
@@ -155,8 +215,15 @@ export default function Membros({ membros, convites, papeis, permissoes, organiz
                                         <Mail className="text-muted-foreground size-4" />
                                         <span className="flex-1 font-medium">{c.email}</span>
                                         <Badge variant="outline">{c.papel}</Badge>
-                                        <span className="text-muted-foreground text-xs">Expira {relativo(c.expira)}{c.por ? ` · por ${c.por}` : ''}</span>
-                                        <Button variant="ghost" size="sm" onClick={() => router.delete(route('invitations.destroy', c.id), { preserveScroll: true })}>
+                                        <span className="text-muted-foreground text-xs">
+                                            Expira {relativo(c.expira)}
+                                            {c.por ? ` · por ${c.por}` : ''}
+                                        </span>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => router.delete(route('invitations.destroy', c.id), { preserveScroll: true })}
+                                        >
                                             Cancelar
                                         </Button>
                                     </li>

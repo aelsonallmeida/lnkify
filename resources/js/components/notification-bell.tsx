@@ -14,7 +14,12 @@ export function NotificationBell() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative rounded-full" aria-label={naoLidas ? `${naoLidas} notificações não lidas` : 'Notificações'}>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="relative rounded-full"
+                    aria-label={naoLidas ? `${naoLidas} notificações não lidas` : 'Notificações'}
+                >
                     <Bell className="size-5" />
                     {naoLidas > 0 && (
                         <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-[18px] font-semibold">
@@ -27,7 +32,11 @@ export function NotificationBell() {
                 <div className="flex items-center justify-between border-b px-4 py-3">
                     <p className="text-sm font-semibold">Notificações</p>
                     {naoLidas > 0 && (
-                        <button type="button" className="text-primary text-xs font-medium hover:underline" onClick={() => router.post(route('notifications.readAll'), {}, { preserveScroll: true })}>
+                        <button
+                            type="button"
+                            className="text-primary text-xs font-medium hover:underline"
+                            onClick={() => router.post(route('notifications.readAll'), {}, { preserveScroll: true })}
+                        >
                             Marcar todas como lidas
                         </button>
                     )}
@@ -49,7 +58,9 @@ export function NotificationBell() {
                                     <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.lida ? 'bg-transparent' : 'bg-primary')} />
                                     <span className="min-w-0 flex-1">
                                         <span className="block text-sm font-medium">{n.dados.titulo}</span>
-                                        {n.dados.texto && <span className="text-muted-foreground mt-0.5 block text-xs leading-relaxed">{n.dados.texto}</span>}
+                                        {n.dados.texto && (
+                                            <span className="text-muted-foreground mt-0.5 block text-xs leading-relaxed">{n.dados.texto}</span>
+                                        )}
                                         <span className="text-muted-foreground mt-1 block text-[11px]">{relativo(n.quando)}</span>
                                     </span>
                                 </button>

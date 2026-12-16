@@ -62,5 +62,13 @@ class Audit
         'page.link_updated' => 'Editou um botão',
         'page.link_deleted' => 'Removeu um botão',
         'page.links_reordered' => 'Reordenou os botões',
+        'billing.checkout_started' => 'Iniciou um pagamento',
+        'billing.plan_activated' => 'Plano ativado após pagamento',
+        'billing.plan_expired' => 'Plano venceu e voltou ao Grátis',
+        'billing.refunded' => 'Pagamento estornado',
+        'billing.amount_mismatch' => 'Pagamento com valor diferente (bloqueado)',
+        'admin.settings_updated' => 'Alterou configurações da plataforma',
+        'admin.campaign_sent' => 'Enviou uma campanha de e-mail',
+        'account.unsubscribed' => 'Saiu da lista de campanhas',
     ];
 }

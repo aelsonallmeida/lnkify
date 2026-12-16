@@ -14,14 +14,14 @@ class Page extends Model
 
     public const MODOS = ['auto', 'claro', 'escuro'];
 
-    public const REDES = ['instagram', 'whatsapp', 'tiktok', 'youtube', 'linkedin', 'facebook', 'x', 'email'];
+    public const REDES = ['instagram', 'whatsapp', 'canal_whatsapp', 'tiktok', 'youtube', 'telegram', 'kwai', 'threads', 'facebook', 'x', 'linkedin', 'pinterest', 'twitch', 'discord', 'spotify', 'site', 'email'];
 
     /** Endereços que não podem virar página (rotas do sistema e nomes sensíveis). */
     public const RESERVADOS = [
         'admin', 'api', 'app', 'auditoria', 'ajuda', 'blog', 'conta', 'contato', 'convite', 'criar-conta', 'dashboard',
         'entrar', 'equipe', 'login', 'logout', 'lnkify', 'notificacoes', 'organizacao', 'organizacoes', 'pagina', 'painel',
         'planos', 'precos', 'privacidade', 'recuperar-senha', 'redefinir-senha', 'sair', 'storage', 'studio', 'suporte',
-        'temas', 'termos', 'up', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
+        'temas', 'termos', 'up', 'assinatura', 'figurinhas', 'webhooks', 'descadastrar', 'campanhas', 'configuracoes', 'verificar-email', 'confirmar-senha', 'build', 'www', 'mail', 'root', 'suporte', 'seguranca',
     ];
 
     protected $fillable = ['slug', 'title', 'subtitle', 'bio', 'avatar_path', 'theme', 'mode', 'socials', 'published'];

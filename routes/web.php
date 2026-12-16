@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\CampanhaController;
+use App\Http\Controllers\Admin\ConfiguracoesController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organizacao\AuditController;
@@ -8,13 +10,17 @@ use App\Http\Controllers\Organizacao\InvitationController;
 use App\Http\Controllers\Organizacao\MemberController;
 use App\Http\Controllers\Organizacao\OrganizationController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\Studio\AssinaturaController;
+use App\Http\Controllers\Studio\FigurinhasController;
 use App\Http\Controllers\Studio\PageController;
 use App\Http\Controllers\Studio\PageLinkController;
+use App\Http\Controllers\WebhookController;
+use App\Support\Planos;
 use App\Support\Temas;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : Inertia::render('welcome', ['temas' => Temas::paraFront()]))->name('home');
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : Inertia::render('welcome', ['temas' => Temas::paraFront(), 'planos' => Planos::paraFront()]))->name('home');
 
 /* convite: a página abre sem login; aceitar exige estar logado com o e-mail convidado */
 Route::get('convite/{token}', [InvitationController::class, 'show'])->name('invitations.show');
@@ -50,6 +56,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('pagina/botoes/{link}', [PageLinkController::class, 'destroy'])->name('studio.links.destroy');
     });
 
+    /* Assinatura (planos e pagamento) */
+    Route::get('assinatura', [AssinaturaController::class, 'index'])->name('billing.index');
+    Route::post('assinatura/pagar', [AssinaturaController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
+    Route::get('assinatura/retorno/{payment}', [AssinaturaController::class, 'retorno'])->name('assinatura.retorno');
+    Route::post('assinatura/pagamentos/{payment}/verificar', [AssinaturaController::class, 'verificar'])->middleware('throttle:20,1')->name('billing.verify');
+
+    /* Figurinhas para destaques do Instagram */
+    Route::get('figurinhas', FigurinhasController::class)->name('studio.stickers');
+
     Route::get('auditoria', [AuditController::class, 'index'])->middleware('permissao:audit.view')->name('audit.index');
 
     Route::get('notificacoes', [NotificationController::class, 'index'])->name('notifications.index');
@@ -64,6 +79,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('auditoria', [AdminController::class, 'audit'])->name('audit');
         Route::get('organizacoes', [AdminController::class, 'organizations'])->name('organizations');
         Route::post('organizacoes/{organization}/plano', [AdminController::class, 'changePlan'])->name('organizations.plan');
+        Route::get('configuracoes', [ConfiguracoesController::class, 'index'])->name('settings');
+        Route::post('configuracoes/email', [ConfiguracoesController::class, 'email'])->name('settings.email');
+        Route::post('configuracoes/email/teste', [ConfiguracoesController::class, 'testarEmail'])->middleware('throttle:5,1')->name('settings.email.test');
+        Route::post('configuracoes/mercadopago', [ConfiguracoesController::class, 'mercadoPago'])->name('settings.mp');
+        Route::post('configuracoes/planos', [ConfiguracoesController::class, 'planos'])->name('settings.plans');
+        Route::get('campanhas', [CampanhaController::class, 'index'])->name('campaigns');
+        Route::post('campanhas', [CampanhaController::class, 'store'])->name('campaigns.store');
+        Route::post('campanhas/{campaign}/teste', [CampanhaController::class, 'teste'])->middleware('throttle:10,1')->name('campaigns.test');
+        Route::post('campanhas/{campaign}/enviar', [CampanhaController::class, 'enviar'])->middleware('throttle:5,1')->name('campaigns.send');
+        Route::delete('campanhas/{campaign}', [CampanhaController::class, 'destroy'])->name('campaigns.destroy');
     });
 });
 
@@ -74,6 +99,9 @@ require __DIR__.'/auth.php';
 | Lnkify Page — páginas públicas. Ficam por último para nunca encobrir rotas do sistema;
 | os endereços reservados (Page::RESERVADOS) também são recusados no cadastro do endereço.
 */
+Route::post('webhooks/mercadopago', [WebhookController::class, 'mercadoPago'])->middleware('throttle:120,1')->name('webhooks.mercadopago');
+Route::get('descadastrar/{user}', [CampanhaController::class, 'descadastrar'])->middleware('signed')->name('campaigns.unsubscribe');
+Route::post('descadastrar/{user}', [CampanhaController::class, 'confirmarDescadastro'])->middleware('signed')->name('campaigns.unsubscribe.confirm');
 Route::get('l/{link}', [PublicPageController::class, 'click'])->whereNumber('link')->middleware('throttle:240,1')->name('pages.click');
 Route::get('{slug}/foto', [PublicPageController::class, 'avatar'])->where('slug', '[a-z0-9-]{3,30}')->name('pages.avatar');
 Route::get('{slug}', [PublicPageController::class, 'show'])->where('slug', '[A-Za-z0-9-]{3,30}')->middleware('throttle:240,1')->name('pages.show');

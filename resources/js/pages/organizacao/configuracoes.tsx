@@ -33,9 +33,18 @@ export default function Configuracoes({ organizacao, podeEditar }: Props) {
                 <form onSubmit={salvar} className="surface space-y-5 p-6">
                     <div className="grid gap-2">
                         <Label htmlFor="name">Nome</Label>
-                        <Input id="name" value={form.data.name} disabled={!podeEditar} onChange={(e) => form.setData('name', e.target.value)} maxLength={120} required />
+                        <Input
+                            id="name"
+                            value={form.data.name}
+                            disabled={!podeEditar}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            maxLength={120}
+                            required
+                        />
                         <InputError message={form.errors.name} />
-                        {!podeEditar && <p className="text-muted-foreground text-xs">Somente proprietários e administradores podem alterar o nome.</p>}
+                        {!podeEditar && (
+                            <p className="text-muted-foreground text-xs">Somente proprietários e administradores podem alterar o nome.</p>
+                        )}
                     </div>
                     <dl className="grid gap-4 text-sm sm:grid-cols-3">
                         <div>
@@ -44,7 +53,11 @@ export default function Configuracoes({ organizacao, podeEditar }: Props) {
                         </div>
                         <div>
                             <dt className="text-muted-foreground">Plano</dt>
-                            <dd className="mt-1"><Badge variant="secondary" className="uppercase">{organizacao.plan}</Badge></dd>
+                            <dd className="mt-1">
+                                <Badge variant="secondary" className="uppercase">
+                                    {organizacao.plan}
+                                </Badge>
+                            </dd>
                         </div>
                         <div>
                             <dt className="text-muted-foreground">Criada em</dt>
@@ -53,7 +66,9 @@ export default function Configuracoes({ organizacao, podeEditar }: Props) {
                     </dl>
                     {podeEditar && (
                         <div className="flex justify-end">
-                            <Button type="submit" disabled={form.processing || !form.isDirty}>Salvar alterações</Button>
+                            <Button type="submit" disabled={form.processing || !form.isDirty}>
+                                Salvar alterações
+                            </Button>
                         </div>
                     )}
                 </form>
@@ -64,7 +79,10 @@ export default function Configuracoes({ organizacao, podeEditar }: Props) {
                             <h2 className="font-semibold">Sair da organização</h2>
                             <p className="text-muted-foreground text-sm">Você perde o acesso até receber um novo convite.</p>
                         </div>
-                        <Button variant="destructive" onClick={() => confirm(`Sair de “${organizacao.name}”?`) && router.post(route('organization.leave'))}>
+                        <Button
+                            variant="destructive"
+                            onClick={() => confirm(`Sair de “${organizacao.name}”?`) && router.post(route('organization.leave'))}
+                        >
                             <LogOut className="size-4" /> Sair
                         </Button>
                     </section>

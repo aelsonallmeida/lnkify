@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Page;
 use App\Models\PageLink;
+use App\Services\MercadoPago;
 use App\Support\Audit;
+use App\Support\Planos;
 use App\Support\Temas;
 use App\Support\Tenancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,13 +33,18 @@ class PageController extends Controller
             'pagina' => self::paraFront($page, $org),
             'botoes' => $page->links()->get()->map(fn (PageLink $l) => self::botaoParaFront($l))->values(),
             'temas' => Temas::paraFront(),
-            'plano' => ['chave' => $org->plan, 'nome' => Organization::PLANOS[$org->plan] ?? $org->plan, 'pago' => $org->temPlanoPago()],
+            'plano' => Planos::situacao($org),
+            'planos' => Planos::paraFront(),
+            'estatisticas' => $org->temRecurso('estatisticas') ? self::estatisticas($page) : null,
             'redes' => Page::REDES,
             'icones' => PageLink::ICONES,
             'pode' => [
                 'editar' => $user->hasPermissionIn($org, 'content.edit'),
                 'publicar' => $user->hasPermissionIn($org, 'content.publish'),
+                'pagar' => $user->hasPermissionIn($org, 'billing.manage'),
             ],
+            'pagamentoDisponivel' => app(MercadoPago::class)->configurado(),
+            'abaInicial' => $request->query('aba') === 'aparencia' ? 'aparencia' : 'conteudo',
         ]);
     }
 
@@ -65,7 +73,7 @@ class PageController extends Controller
         }
 
         if (! Temas::liberado($dados['theme'], $org)) {
-            throw ValidationException::withMessages(['theme' => 'Este tema é exclusivo do plano Pro.']);
+            throw ValidationException::withMessages(['theme' => 'Este tema faz parte dos planos pagos. Assine para usar.']);
         }
 
         $redes = [];
@@ -144,6 +152,21 @@ class PageController extends Controller
         ]);
     }
 
+    /** Visitas e cliques por dia (últimos 90 dias). */
+    public static function estatisticas(Page $page): array
+    {
+        $inicio = now()->subDays(89)->startOfDay();
+        $linhas = DB::table('page_daily_stats')->where('page_id', $page->id)->where('day', '>=', $inicio->toDateString())
+            ->get(['day', 'views', 'clicks'])->keyBy(fn ($l) => substr((string) $l->day, 0, 10));
+        $dias = [];
+        for ($d = $inicio->copy(); $d->lte(now()); $d->addDay()) {
+            $k = $d->toDateString();
+            $dias[] = ['dia' => $k, 'visitas' => (int) ($linhas[$k]->views ?? 0), 'cliques' => (int) ($linhas[$k]->clicks ?? 0)];
+        }
+
+        return $dias;
+    }
+
     /* ---------- formato enviado ao React ---------- */
 
     public static function paraFront(Page $page, Organization $org): array
@@ -161,7 +184,8 @@ class PageController extends Controller
             'published' => $page->published,
             'views' => $page->views,
             'url' => $page->urlPublica(),
-            'marcaLnkify' => ! $org->temPlanoPago(),
+            'marcaLnkify' => ! $org->temRecurso('sem_marca'),
+            'verificado' => $org->temRecurso('verificado'),
         ];
     }
 
@@ -180,8 +204,8 @@ class PageController extends Controller
         if ($rede === 'email') {
             return PageLink::montarUrl('email', $valor);
         }
-        if (preg_match('#^https?://#i', $valor)) {
-            return PageLink::montarUrl('link', $valor);
+        if (preg_match('#^https?://#i', $valor) || in_array($rede, ['kwai', 'discord', 'spotify', 'canal_whatsapp', 'site'], true)) {
+            return PageLink::montarUrl('link', $valor); // redes que só funcionam com o link completo
         }
         $usuario = ltrim($valor, '@');
         if (! preg_match('/^[A-Za-z0-9._-]{1,60}$/', $usuario)) {
@@ -195,6 +219,10 @@ class PageController extends Controller
             'linkedin' => 'https://www.linkedin.com/in/'.$usuario,
             'facebook' => 'https://facebook.com/'.$usuario,
             'x' => 'https://x.com/'.$usuario,
+            'telegram' => 'https://t.me/'.$usuario,
+            'threads' => 'https://www.threads.net/@'.$usuario,
+            'pinterest' => 'https://pinterest.com/'.$usuario,
+            'twitch' => 'https://twitch.tv/'.$usuario,
             default => null,
         };
     }

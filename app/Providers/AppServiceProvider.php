@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Listeners\AuthAuditSubscriber;
+use App\Support\Configuracoes;
 use App\Support\Tenancy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -21,6 +22,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        /* SMTP configurado no painel master (se a tabela já existir) */
+        try {
+            Configuracoes::aplicarEmail();
+        } catch (\Throwable) {
+            /* banco ainda não migrado */
+        }
+
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');      // atrás de proxy/HTTPS no VPS, gera todos os links em https
         }

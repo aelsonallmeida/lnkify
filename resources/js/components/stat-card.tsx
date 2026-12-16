@@ -1,7 +1,19 @@
 import { cn } from '@/lib/utils';
 import { type LucideIcon } from 'lucide-react';
 
-export function StatCard({ rotulo, valor, icone: Icon, detalhe, destaque }: { rotulo: string; valor: React.ReactNode; icone: LucideIcon; detalhe?: string; destaque?: boolean }) {
+export function StatCard({
+    rotulo,
+    valor,
+    icone: Icon,
+    detalhe,
+    destaque,
+}: {
+    rotulo: string;
+    valor: React.ReactNode;
+    icone: LucideIcon;
+    detalhe?: string;
+    destaque?: boolean;
+}) {
     return (
         <div className={cn('surface relative overflow-hidden p-5', destaque && 'border-primary/30')}>
             {destaque && <div className="bg-brand absolute inset-x-0 top-0 h-0.5" />}

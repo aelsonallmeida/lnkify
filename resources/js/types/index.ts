@@ -124,4 +124,28 @@ export interface DadosPagina {
     views: number;
     url: string;
     marcaLnkify: boolean;
+    verificado: boolean;
+}
+
+/* ---------- Planos ---------- */
+export interface PlanoInfo {
+    chave: string;
+    nome: string;
+    descricao: string;
+    mensal: number;
+    anual: number;
+    destaque: boolean;
+    lista: string[];
+    recursos: string[];
+}
+
+export interface SituacaoPlano {
+    chave: string;
+    nome: string;
+    contratado: string;
+    pago: boolean;
+    venceEm: string | null;
+    periodo: string | null;
+    emTolerancia: boolean;
+    recursos: string[];
 }

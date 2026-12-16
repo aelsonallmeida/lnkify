@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Planos;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,11 +15,11 @@ class Organization extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'owner_id', 'personal', 'plan'];
+    protected $fillable = ['name', 'slug', 'owner_id', 'personal', 'plan', 'plan_expires_at', 'plan_period', 'plan_reminded_at'];
 
     protected function casts(): array
     {
-        return ['personal' => 'boolean', 'suspended_at' => 'datetime'];
+        return ['personal' => 'boolean', 'suspended_at' => 'datetime', 'plan_expires_at' => 'datetime', 'plan_reminded_at' => 'datetime'];
     }
 
     public function owner(): BelongsTo
@@ -55,14 +56,20 @@ class Organization extends Model
         return $slug;
     }
 
-    /** Planos que liberam recursos pagos (temas Pro etc.). */
-    public const PLANOS_PAGOS = ['pro', 'business'];
-
-    public const PLANOS = ['free' => 'Grátis', 'pro' => 'Pro', 'business' => 'Business'];
-
+    /** Há um plano pago em vigor (considera vencimento e tolerância). */
     public function temPlanoPago(): bool
     {
-        return in_array($this->plan, self::PLANOS_PAGOS, true);
+        return Planos::efetivo($this) !== 'free';
+    }
+
+    public function temRecurso(string $recurso): bool
+    {
+        return Planos::tem($this, $recurso);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function page(): HasOne

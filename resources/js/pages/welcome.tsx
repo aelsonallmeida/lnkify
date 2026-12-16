@@ -1,8 +1,9 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppWordmark from '@/components/app-wordmark';
 import PaginaTema from '@/components/lnkify-page/pagina-tema';
+import { reais } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
-import type { BotaoPagina, TemaPagina } from '@/types';
+import type { BotaoPagina, PlanoInfo, TemaPagina } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -17,9 +18,9 @@ import {
     Moon,
     MousePointerClick,
     Palette,
-    QrCode,
     ShieldCheck,
     Sparkles,
+    Sticker,
     Sun,
     TrendingUp,
     Users,
@@ -82,8 +83,8 @@ const RECURSOS = [
         texto: 'Vários espaços, membros com níveis de acesso e histórico de tudo o que foi alterado.',
         grande: true,
     },
-    { icone: QrCode, titulo: 'QR Code', texto: 'Para cartão, cardápio, vitrine e material impresso.' },
-    { icone: IdCard, titulo: 'Cartão digital', texto: 'Seu cartão de visita sempre atualizado, na palma da mão.' },
+    { icone: Sticker, titulo: 'Figurinhas para destaques', texto: 'Capas prontas para os destaques do Instagram, no estilo da sua página.' },
+    { icone: IdCard, titulo: 'Redes e canais', texto: 'Instagram, TikTok, YouTube, Kwai, Telegram, canal do WhatsApp e mais 10.' },
     { icone: ShieldCheck, titulo: 'Seguro e rápido', texto: 'Páginas leves que abrem na hora no celular, com seus dados protegidos.' },
 ];
 
@@ -201,7 +202,8 @@ function Reservar({ grande = false }: { grande?: boolean }) {
 }
 
 /* ---------- página ---------- */
-export default function Welcome({ temas }: { temas: TemaPagina[] }) {
+export default function Welcome({ temas, planos }: { temas: TemaPagina[]; planos: PlanoInfo[] }) {
+    const [periodo, setPeriodo] = useState<'mensal' | 'anual'>('mensal');
     useRevelar();
     const porChave = (k: string) => temas.find((t) => t.chave === k) ?? temas[0];
     const [filtro, setFiltro] = useState<'todos' | 'gratis' | 'pro'>('todos');
@@ -420,7 +422,12 @@ export default function Welcome({ temas }: { temas: TemaPagina[] }) {
                                 d: 'Site, WhatsApp, redes, loja. Escolha um tema e o modo de cor.',
                                 I: LayoutTemplate,
                             },
-                            { n: '03', t: 'Compartilhe e acompanhe', d: 'Cole na bio, gere o QR Code e veja visitas e cliques.', I: Zap },
+                            {
+                                n: '03',
+                                t: 'Compartilhe e acompanhe',
+                                d: 'Cole na bio, crie as capas dos destaques e veja visitas e cliques.',
+                                I: Zap,
+                            },
                         ].map(({ n, t, d, I }, i) => (
                             <li
                                 key={n}
@@ -546,73 +553,81 @@ export default function Welcome({ temas }: { temas: TemaPagina[] }) {
             {/* ===== planos ===== */}
             <section id="planos" className="relative scroll-mt-20 border-t border-white/10 py-24 md:py-32">
                 <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-96 bg-[radial-gradient(50%_100%_at_50%_0%,rgba(124,58,237,.18),transparent)]" />
-                <div className="relative mx-auto max-w-5xl px-5">
+                <div className="relative mx-auto max-w-7xl px-5">
                     <div className="lk-revelar mx-auto max-w-2xl text-center">
                         <p className="text-sm font-semibold tracking-[0.2em] text-[#22D3EE] uppercase">Planos</p>
                         <h2 className="mt-3 text-4xl font-bold tracking-tight md:text-5xl">Comece grátis. Cresça com o Pro.</h2>
                     </div>
-                    <div className="mt-14 grid gap-6 md:grid-cols-2">
-                        <div className="lk-revelar rounded-3xl border border-white/10 bg-white/[.03] p-8">
-                            <h3 className="text-xl font-semibold">Grátis</h3>
-                            <p className="mt-1 text-white/60">Para começar agora.</p>
-                            <p className="mt-6 text-5xl font-extrabold">
-                                R$ 0<span className="text-base font-medium text-white/50"> /sempre</span>
-                            </p>
-                            <ul className="mt-8 space-y-3 text-white/80">
-                                {[
-                                    'Página com botões ilimitados*',
-                                    '4 temas com claro e escuro',
-                                    'Redes sociais e WhatsApp',
-                                    'Contador de visitas e cliques',
-                                    'Equipe e níveis de acesso',
-                                ].map((t) => (
-                                    <li key={t} className="flex items-start gap-3">
-                                        <Check className="mt-0.5 size-5 shrink-0 text-[#22D3EE]" /> {t}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link
-                                href={route('register')}
-                                className="mt-10 flex w-full items-center justify-center rounded-full border border-white/20 py-3 font-semibold transition hover:bg-white/10"
-                            >
-                                Criar grátis
-                            </Link>
-                            <p className="mt-3 text-center text-xs text-white/40">* até 50 botões por página</p>
-                        </div>
-                        <div
-                            className="lk-revelar lk-borda-brilho relative rounded-3xl p-8 shadow-[0_30px_120px_-40px_rgba(139,92,246,.8)]"
-                            style={{ transitionDelay: '100ms' }}
-                        >
-                            <span className="absolute -top-3 right-8 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#2F7BFF] to-[#C026D3] px-3 py-1 text-xs font-bold">
-                                <Crown className="size-3.5" /> MAIS COMPLETO
-                            </span>
-                            <h3 className="text-xl font-semibold">Pro</h3>
-                            <p className="mt-1 text-white/60">Para quem vive do digital.</p>
-                            <p className="mt-6 text-5xl font-extrabold">
-                                <span className="lk-texto-animado">Em breve</span>
-                            </p>
-                            <ul className="mt-8 space-y-3 text-white/80">
-                                {[
-                                    'Tudo do Grátis',
-                                    'Todos os temas Pro (Aurora, Neon, Cristal, Ouro…)',
-                                    'Sem a marca Lnkify no rodapé',
-                                    'Selo de verificado na página',
-                                    'Estatísticas detalhadas (em breve)',
-                                    'Domínio próprio (em breve)',
-                                ].map((t) => (
-                                    <li key={t} className="flex items-start gap-3">
-                                        <Check className="mt-0.5 size-5 shrink-0 text-[#A78BFA]" /> {t}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link
-                                href={route('register')}
-                                className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#22D3EE] via-[#2F7BFF] to-[#8B5CF6] py-3 font-semibold transition hover:brightness-110"
-                            >
-                                Começar e testar <ArrowRight className="size-4" />
-                            </Link>
+                    <div className="mt-8 flex justify-center">
+                        <div className="inline-flex rounded-full border border-white/10 bg-white/5 p-1 text-sm">
+                            {(['mensal', 'anual'] as const).map((p) => (
+                                <button
+                                    key={p}
+                                    type="button"
+                                    onClick={() => setPeriodo(p)}
+                                    className={cn(
+                                        'rounded-full px-5 py-1.5 font-medium transition',
+                                        periodo === p ? 'bg-white text-[#03050f]' : 'text-white/60 hover:text-white',
+                                    )}
+                                >
+                                    {p === 'mensal' ? 'Mensal' : 'Anual · 2 meses grátis'}
+                                </button>
+                            ))}
                         </div>
                     </div>
+                    <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+                        {planos.map((p, i) => {
+                            const preco = periodo === 'mensal' ? p.mensal : p.anual;
+                            return (
+                                <div
+                                    key={p.chave}
+                                    className={cn(
+                                        'lk-revelar relative flex flex-col rounded-3xl p-7',
+                                        p.destaque
+                                            ? 'lk-borda-brilho shadow-[0_30px_120px_-40px_rgba(139,92,246,.8)]'
+                                            : 'border border-white/10 bg-white/[.03]',
+                                    )}
+                                    style={{ transitionDelay: `${i * 80}ms` }}
+                                >
+                                    {p.destaque && (
+                                        <span className="absolute -top-3 left-7 flex items-center gap-1 rounded-full bg-gradient-to-r from-[#2F7BFF] to-[#C026D3] px-3 py-1 text-xs font-bold">
+                                            <Crown className="size-3.5" /> MAIS ESCOLHIDO
+                                        </span>
+                                    )}
+                                    <h3 className="text-xl font-semibold">{p.nome}</h3>
+                                    <p className="mt-1 text-sm text-white/60">{p.descricao}</p>
+                                    <p className="mt-6 text-4xl font-extrabold tracking-tight">
+                                        {preco > 0 ? reais(preco) : 'R$ 0'}
+                                        <span className="text-sm font-medium text-white/50">
+                                            {preco > 0 ? (periodo === 'mensal' ? '/mês' : '/ano') : '/sempre'}
+                                        </span>
+                                    </p>
+                                    <ul className="mt-6 flex-1 space-y-2.5 text-sm text-white/80">
+                                        {p.lista.map((t) => (
+                                            <li key={t} className="flex items-start gap-2.5">
+                                                <Check className={cn('mt-0.5 size-4 shrink-0', p.destaque ? 'text-[#A78BFA]' : 'text-[#22D3EE]')} />{' '}
+                                                {t}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <Link
+                                        href={route('register')}
+                                        className={cn(
+                                            'mt-8 flex w-full items-center justify-center gap-2 rounded-full py-3 font-semibold transition',
+                                            p.destaque
+                                                ? 'bg-gradient-to-r from-[#22D3EE] via-[#2F7BFF] to-[#8B5CF6] hover:brightness-110'
+                                                : 'border border-white/20 hover:bg-white/10',
+                                        )}
+                                    >
+                                        {p.chave === 'free' ? 'Criar grátis' : 'Começar'} <ArrowRight className="size-4" />
+                                    </Link>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <p className="lk-revelar mt-6 text-center text-sm text-white/50">
+                        Teste todos os temas e recursos de graça. Só paga quando quiser aplicar na sua página.
+                    </p>
                     <div className="lk-revelar mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-white/50">
                         <span className="flex items-center gap-2">
                             <ShieldCheck className="size-4" /> Dados protegidos

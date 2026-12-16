@@ -1,0 +1,6 @@
+import{c as m}from"./createLucideIcon-Bc5zqoI8.js";import{j as a}from"./app-Bd9ThhZO.js";import{D as p,a as x,b as d,c as h,d as u}from"./dialog-DiJIH5Ho.js";import{C as g}from"./cartoes-planos-BNnzIuOO.js";import{S as f}from"./sparkles-DuhduX05.js";/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const j=[["path",{d:"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z",key:"1tc9qg"}],["circle",{cx:"12",cy:"13",r:"3",key:"1vg3eu"}]],k=m("Camera",j);function M({aberto:s,fechar:e,planos:o,recomendado:r,titulo:t="Gostou? Esse recurso é dos planos pagos",texto:c,podePagar:i=!0,pagamentoDisponivel:l=!0}){return a.jsx(p,{open:s,onOpenChange:n=>!n&&e(),children:a.jsxs(x,{className:"max-h-[92svh] overflow-y-auto sm:max-w-5xl",children:[a.jsxs(d,{children:[a.jsxs(h,{className:"flex items-center gap-2 text-xl",children:[a.jsx(f,{className:"text-primary size-5"})," ",t]}),a.jsx(u,{children:c??"Você pode testar à vontade. Para aplicar na sua página, escolha um plano — a liberação é na hora."})]}),a.jsx(g,{planos:o,recomendado:r,mostrarGratis:!1,compacto:!0,podePagar:i,pagamentoDisponivel:l})]})})}export{k as C,M};

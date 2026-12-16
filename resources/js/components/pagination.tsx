@@ -16,7 +16,11 @@ export function Pagination<T>({ p }: { p: Paginado<T> }) {
                         href={l.url ?? '#'}
                         preserveScroll
                         aria-current={l.active ? 'page' : undefined}
-                        className={cn('min-w-9 rounded-lg border px-3 py-1.5 text-center', l.active ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent', !l.url && 'pointer-events-none opacity-40')}
+                        className={cn(
+                            'min-w-9 rounded-lg border px-3 py-1.5 text-center',
+                            l.active ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent',
+                            !l.url && 'pointer-events-none opacity-40',
+                        )}
                         dangerouslySetInnerHTML={{ __html: l.label }}
                     />
                 ))}

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Studio\PageController;
 use App\Models\Page;
 use App\Models\PageLink;
+use App\Support\Estatisticas;
 use App\Support\Temas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class PublicPageController extends Controller
 
         if (! preg_match(self::ROBOS, (string) $request->userAgent())) {
             Page::withoutGlobalScope('organization')->whereKey($page->id)->increment('views');
+            Estatisticas::registrar($page->id, 'views');
         }
 
         $dados = PageController::paraFront($page, $org);
@@ -80,6 +82,7 @@ class PublicPageController extends Controller
 
         if (! preg_match(self::ROBOS, (string) request()->userAgent())) {
             PageLink::withoutGlobalScope('organization')->whereKey($botao->id)->increment('clicks');
+            Estatisticas::registrar($page->id, 'clicks');
         }
 
         return redirect()->away($botao->url);

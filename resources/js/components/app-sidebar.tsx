@@ -5,7 +5,22 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { useCan } from '@/hooks/use-can';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, Building, Building2, History, LayoutDashboard, ShieldCheck, Smartphone, UserCog, Users } from 'lucide-react';
+import {
+    Bell,
+    Building,
+    Building2,
+    Crown,
+    History,
+    LayoutDashboard,
+    Megaphone,
+    Palette,
+    Settings,
+    ShieldCheck,
+    Smartphone,
+    Sticker,
+    UserCog,
+    Users,
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
 /** Menu lateral: só mostra o que existe e o que o usuário pode acessar. */
@@ -15,7 +30,14 @@ export function AppSidebar() {
 
     const geral: NavItem[] = [
         { title: 'Visão geral', url: route('dashboard'), icon: LayoutDashboard },
-        ...(can('content.view') ? [{ title: 'Minha página', url: route('studio.page'), icon: Smartphone }] : []),
+        ...(can('content.view')
+            ? [
+                  { title: 'Minha página', url: route('studio.page'), icon: Smartphone },
+                  { title: 'Temas', url: route('studio.page', { aba: 'aparencia' }), icon: Palette },
+                  { title: 'Figurinhas', url: route('studio.stickers'), icon: Sticker },
+              ]
+            : []),
+        { title: 'Assinatura', url: route('billing.index'), icon: Crown },
         { title: 'Notificações', url: route('notifications.index'), icon: Bell },
     ];
     const organizacao: NavItem[] = [
@@ -28,6 +50,8 @@ export function AppSidebar() {
               { title: 'Painel master', url: route('admin.dashboard'), icon: ShieldCheck },
               { title: 'Usuários', url: route('admin.users'), icon: UserCog },
               { title: 'Organizações', url: route('admin.organizations'), icon: Building },
+              { title: 'Campanhas', url: route('admin.campaigns'), icon: Megaphone },
+              { title: 'Configurações', url: route('admin.settings'), icon: Settings },
               { title: 'Auditoria global', url: route('admin.audit'), icon: History },
           ]
         : [];

@@ -24,7 +24,7 @@ class Temas
 
     public static function liberado(string $chave, Organization $org): bool
     {
-        return self::existe($chave) && (! self::exigePro($chave) || $org->temPlanoPago());
+        return self::existe($chave) && (! self::exigePro($chave) || $org->temRecurso('temas_pro'));
     }
 
     /** Tema efetivo: se o plano caiu e o tema é pago, a página volta ao padrão gratuito. */

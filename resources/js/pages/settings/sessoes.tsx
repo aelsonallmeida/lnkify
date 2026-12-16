@@ -2,7 +2,16 @@ import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -23,30 +32,55 @@ export default function Sessoes({ sessoes }: { sessoes: Sessao[] }) {
             <Head title="Aparelhos conectados" />
             <SettingsLayout>
                 <div className="space-y-6">
-                    <HeadingSmall title="Aparelhos conectados" description="Onde sua conta está aberta agora. Encerre qualquer acesso que você não reconheça." />
+                    <HeadingSmall
+                        title="Aparelhos conectados"
+                        description="Onde sua conta está aberta agora. Encerre qualquer acesso que você não reconheça."
+                    />
                     <ul className="surface divide-y overflow-hidden">
                         {sessoes.map((s) => (
                             <li key={s.id} className="flex items-center gap-4 px-5 py-4">
-                                {s.aparelho.movel ? <Smartphone className="text-muted-foreground size-6" /> : <Laptop className="text-muted-foreground size-6" />}
+                                {s.aparelho.movel ? (
+                                    <Smartphone className="text-muted-foreground size-6" />
+                                ) : (
+                                    <Laptop className="text-muted-foreground size-6" />
+                                )}
                                 <div className="flex-1 text-sm">
-                                    <p className="font-medium">{s.aparelho.nome} {s.atual && <Badge className="ml-1">Este aparelho</Badge>}</p>
-                                    <p className="text-muted-foreground text-xs">{s.ip ?? 'IP desconhecido'} · ativo {relativo(s.ultimaAtividade)}</p>
+                                    <p className="font-medium">
+                                        {s.aparelho.nome} {s.atual && <Badge className="ml-1">Este aparelho</Badge>}
+                                    </p>
+                                    <p className="text-muted-foreground text-xs">
+                                        {s.ip ?? 'IP desconhecido'} · ativo {relativo(s.ultimaAtividade)}
+                                    </p>
                                 </div>
                                 {!s.atual && (
-                                    <Button variant="ghost" size="sm" onClick={() => router.delete(route('sessions.destroy', s.id), { preserveScroll: true })}>Encerrar</Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => router.delete(route('sessions.destroy', s.id), { preserveScroll: true })}
+                                    >
+                                        Encerrar
+                                    </Button>
                                 )}
                             </li>
                         ))}
                     </ul>
                     {outras > 0 && (
                         <Dialog open={aberto} onOpenChange={setAberto}>
-                            <DialogTrigger asChild><Button variant="outline">Encerrar todas as outras sessões</Button></DialogTrigger>
+                            <DialogTrigger asChild>
+                                <Button variant="outline">Encerrar todas as outras sessões</Button>
+                            </DialogTrigger>
                             <DialogContent>
                                 <form
                                     className="space-y-5"
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        form.delete(route('sessions.destroyOthers'), { preserveScroll: true, onSuccess: () => { setAberto(false); form.reset(); } });
+                                        form.delete(route('sessions.destroyOthers'), {
+                                            preserveScroll: true,
+                                            onSuccess: () => {
+                                                setAberto(false);
+                                                form.reset();
+                                            },
+                                        });
                                     }}
                                 >
                                     <DialogHeader>
@@ -55,12 +89,24 @@ export default function Sessoes({ sessoes }: { sessoes: Sessao[] }) {
                                     </DialogHeader>
                                     <div className="grid gap-2">
                                         <Label htmlFor="password">Senha</Label>
-                                        <Input id="password" type="password" autoComplete="current-password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
+                                        <Input
+                                            id="password"
+                                            type="password"
+                                            autoComplete="current-password"
+                                            value={form.data.password}
+                                            onChange={(e) => form.setData('password', e.target.value)}
+                                        />
                                         <InputError message={form.errors.password} />
                                     </div>
                                     <DialogFooter className="gap-2">
-                                        <DialogClose asChild><Button type="button" variant="secondary">Cancelar</Button></DialogClose>
-                                        <Button type="submit" variant="destructive" disabled={form.processing}>Encerrar sessões</Button>
+                                        <DialogClose asChild>
+                                            <Button type="button" variant="secondary">
+                                                Cancelar
+                                            </Button>
+                                        </DialogClose>
+                                        <Button type="submit" variant="destructive" disabled={form.processing}>
+                                            Encerrar sessões
+                                        </Button>
                                     </DialogFooter>
                                 </form>
                             </DialogContent>

@@ -21,7 +21,9 @@ export default function Erro({ status, mensagem }: { status: number; mensagem?: 
                 <p className="text-brand mt-8 text-6xl font-bold tracking-tight">{status}</p>
                 <h1 className="mt-3 text-xl font-semibold">{titulo}</h1>
                 <p className="text-muted-foreground mt-2 text-sm">{mensagem || texto}</p>
-                <Button asChild className="mt-6"><Link href={route('home')}>Voltar ao início</Link></Button>
+                <Button asChild className="mt-6">
+                    <Link href={route('home')}>Voltar ao início</Link>
+                </Button>
             </div>
         </div>
     );

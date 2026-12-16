@@ -1,4 +1,11 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { type SharedData } from '@/types';
@@ -18,7 +25,11 @@ export function OrgSwitcher() {
             <SidebarMenuItem>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent border-sidebar-border border bg-transparent" data-test="org-switcher">
+                        <SidebarMenuButton
+                            size="lg"
+                            className="data-[state=open]:bg-sidebar-accent border-sidebar-border border bg-transparent"
+                            data-test="org-switcher"
+                        >
                             <span className="bg-accent text-accent-foreground flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold">
                                 {atual.personal ? <User className="size-4" /> : atual.name.slice(0, 2).toUpperCase()}
                             </span>
@@ -29,7 +40,11 @@ export function OrgSwitcher() {
                             <ChevronsUpDown className="text-muted-foreground ml-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-xl" align="start" side={isMobile ? 'bottom' : state === 'collapsed' ? 'right' : 'bottom'}>
+                    <DropdownMenuContent
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-xl"
+                        align="start"
+                        side={isMobile ? 'bottom' : state === 'collapsed' ? 'right' : 'bottom'}
+                    >
                         <DropdownMenuLabel className="text-muted-foreground text-xs">Suas organizações</DropdownMenuLabel>
                         {lista.map((o) => (
                             <DropdownMenuItem

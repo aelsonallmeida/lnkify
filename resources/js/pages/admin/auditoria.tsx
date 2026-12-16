@@ -14,9 +14,20 @@ export default function AuditoriaGlobal({ logs, filtros }: { logs: Paginado<Linh
                     titulo="Auditoria global"
                     descricao="Eventos de todas as organizações e da administração."
                     acoes={
-                        <Select value={filtros.acao || 'todos'} onValueChange={(v) => router.get(route('admin.audit'), v === 'todos' ? {} : { acao: v }, { preserveState: true })}>
-                            <SelectTrigger className="w-56" aria-label="Filtrar eventos"><SelectValue /></SelectTrigger>
-                            <SelectContent>{FILTROS_AUDITORIA.map((f) => <SelectItem key={f.v || 'todos'} value={f.v || 'todos'}>{f.t}</SelectItem>)}</SelectContent>
+                        <Select
+                            value={filtros.acao || 'todos'}
+                            onValueChange={(v) => router.get(route('admin.audit'), v === 'todos' ? {} : { acao: v }, { preserveState: true })}
+                        >
+                            <SelectTrigger className="w-56" aria-label="Filtrar eventos">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {FILTROS_AUDITORIA.map((f) => (
+                                    <SelectItem key={f.v || 'todos'} value={f.v || 'todos'}>
+                                        {f.t}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
                         </Select>
                     }
                 />

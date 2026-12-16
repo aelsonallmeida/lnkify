@@ -54,7 +54,7 @@ export default function PaginaPublica({ pagina, tema, botoes, redes }: Props) {
                 botoes={botoes}
                 redes={redes}
                 marcaLnkify={pagina.marcaLnkify}
-                verificado={!pagina.marcaLnkify}
+                verificado={pagina.verificado}
                 onAlternarModo={alternar}
             />
         </>

@@ -17,3 +17,5 @@ export function relativo(v?: string | null) {
 }
 
 export const numero = (n: number) => new Intl.NumberFormat('pt-BR').format(n);
+
+export const reais = (n: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);

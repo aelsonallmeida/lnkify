@@ -9,8 +9,10 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Notifications\AvisoSistema;
 use App\Support\Audit;
+use App\Support\Planos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -107,18 +109,29 @@ class AdminController extends Controller
                 'dono' => $o->owner?->only('name', 'email'), 'membros' => $o->memberships_count,
                 'pagina' => $o->page ? ['slug' => $o->page->slug, 'url' => url($o->page->slug), 'visitas' => $o->page->views, 'publicada' => $o->page->published] : null,
                 'criadaEm' => $o->created_at,
+                'venceEm' => $o->plan_expires_at, 'efetivo' => Planos::efetivo($o),
             ]);
 
-        return Inertia::render('admin/organizacoes', ['organizacoes' => $orgs, 'planos' => Organization::PLANOS, 'filtros' => compact('busca')]);
+        $planos = collect(Planos::todos())->map(fn ($p) => $p['nome'])->all();
+
+        return Inertia::render('admin/organizacoes', ['organizacoes' => $orgs, 'planos' => $planos, 'filtros' => compact('busca')]);
     }
 
     public function changePlan(Request $request, Organization $organization): RedirectResponse
     {
-        $dados = $request->validate(['plano' => ['required', 'in:'.implode(',', array_keys(Organization::PLANOS))]]);
+        $dados = $request->validate([
+            'plano' => ['required', 'in:'.implode(',', array_keys(config('planos.lista')))],
+            'vence_em' => ['nullable', 'date', 'after:today'],
+        ], [], ['vence_em' => 'vencimento']);
         $antes = $organization->plan;
-        $organization->update(['plan' => $dados['plano']]);
-        Audit::log('admin.plan_changed', $organization, ['plano' => [$antes, $dados['plano']]], null);
+        $organization->update([
+            'plan' => $dados['plano'],
+            'plan_expires_at' => $dados['plano'] === 'free' ? null : (! empty($dados['vence_em']) ? Carbon::parse($dados['vence_em'])->endOfDay() : null),
+            'plan_period' => null,
+            'plan_reminded_at' => null,
+        ]);
+        Audit::log('admin.plan_changed', $organization, ['plano' => [$antes, $dados['plano']], 'vence_em' => $dados['vence_em'] ?? 'sem vencimento'], null);
 
-        return back()->with('sucesso', "Plano de {$organization->name} alterado para ".Organization::PLANOS[$dados['plano']].'.');
+        return back()->with('sucesso', "Plano de {$organization->name} alterado para ".Planos::nome($dados['plano']).'.');
     }
 }

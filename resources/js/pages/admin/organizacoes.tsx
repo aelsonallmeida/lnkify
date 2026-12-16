@@ -1,12 +1,15 @@
+import InputError from '@/components/input-error';
 import { PageHeader } from '@/components/page-header';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { data } from '@/lib/formatar';
 import { type Paginado } from '@/types';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { ExternalLink, Search } from 'lucide-react';
 import { useState } from 'react';
 
@@ -19,6 +22,8 @@ type O = {
     membros: number;
     pagina: { slug: string; url: string; visitas: number; publicada: boolean } | null;
     criadaEm: string;
+    venceEm: string | null;
+    efetivo: string;
 };
 
 /** Organizações (clientes) e os seus planos. A cobrança automática chega numa fase futura. */
@@ -33,10 +38,12 @@ export default function Organizacoes({
 }) {
     const [busca, setBusca] = useState(filtros.busca);
 
-    const mudarPlano = (o: O, plano: string) => {
-        if (plano === o.plano) return;
-        if (!confirm(`Mudar o plano de “${o.nome}” para ${planos[plano]}?`)) return;
-        router.post(route('admin.organizations.plan', o.id), { plano }, { preserveScroll: true });
+    const [alvo, setAlvo] = useState<O | null>(null);
+    const form = useForm({ plano: 'free', vence_em: '' });
+    const abrir = (o: O) => {
+        form.setData({ plano: o.plano, vence_em: o.venceEm ? o.venceEm.slice(0, 10) : '' });
+        form.clearErrors();
+        setAlvo(o);
     };
 
     return (
@@ -116,18 +123,17 @@ export default function Organizacoes({
                                         <td className="px-4 py-3 tabular-nums">{o.membros}</td>
                                         <td className="text-muted-foreground px-4 py-3">{data(o.criadaEm)}</td>
                                         <td className="px-4 py-3">
-                                            <select
-                                                aria-label={`Plano de ${o.nome}`}
-                                                value={o.plano}
-                                                onChange={(e) => mudarPlano(o, e.target.value)}
-                                                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                                            <button
+                                                type="button"
+                                                onClick={() => abrir(o)}
+                                                className="hover:bg-muted -mx-2 rounded-md px-2 py-1 text-left"
                                             >
-                                                {Object.entries(planos).map(([k, v]) => (
-                                                    <option key={k} value={k}>
-                                                        {v}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                                <Badge variant={o.efetivo === 'free' ? 'outline' : 'default'}>{planos[o.efetivo] ?? o.efetivo}</Badge>
+                                                <span className="text-muted-foreground mt-0.5 block text-xs">
+                                                    {o.plano !== 'free' ? (o.venceEm ? `até ${data(o.venceEm)}` : 'sem vencimento') : 'alterar'}
+                                                    {o.plano !== o.efetivo && ' · vencido'}
+                                                </span>
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -139,6 +145,61 @@ export default function Organizacoes({
                     </div>
                 </div>
             </div>
+
+            <Dialog open={!!alvo} onOpenChange={(v) => !v && setAlvo(null)}>
+                <DialogContent>
+                    {alvo && (
+                        <form
+                            className="space-y-5"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                form.post(route('admin.organizations.plan', alvo.id), { preserveScroll: true, onSuccess: () => setAlvo(null) });
+                            }}
+                        >
+                            <DialogHeader>
+                                <DialogTitle>Plano de {alvo.nome}</DialogTitle>
+                                <DialogDescription>
+                                    Liberação manual (cortesia, parceria ou pagamento por fora). Fica registrado na auditoria.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-2">
+                                <Label htmlFor="plano">Plano</Label>
+                                <select
+                                    id="plano"
+                                    value={form.data.plano}
+                                    onChange={(e) => form.setData('plano', e.target.value)}
+                                    className="border-input bg-background h-10 rounded-md border px-3 text-sm"
+                                >
+                                    {Object.entries(planos).map(([k, v]) => (
+                                        <option key={k} value={k}>
+                                            {v}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            {form.data.plano !== 'free' && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="vence">Vence em</Label>
+                                    <Input
+                                        id="vence"
+                                        type="date"
+                                        value={form.data.vence_em}
+                                        onChange={(e) => form.setData('vence_em', e.target.value)}
+                                    />
+                                    <p className="text-muted-foreground text-xs">Deixe em branco para não vencer nunca.</p>
+                                    <InputError message={form.errors.vence_em} />
+                                </div>
+                            )}
+                            <DialogFooter className="gap-2">
+                                <Button type="button" variant="ghost" onClick={() => setAlvo(null)}>
+                                    Cancelar
+                                </Button>
+                                <Button disabled={form.processing}>Salvar</Button>
+                            </DialogFooter>
+                        </form>
+                    )}
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

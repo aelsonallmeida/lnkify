@@ -6,7 +6,7 @@ import { data, relativo } from '@/lib/formatar';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Activity, ArrowRight, Building2, CalendarDays, CircleCheck, Circle, MailPlus, ShieldCheck, Users } from 'lucide-react';
+import { Activity, ArrowRight, Building2, CalendarDays, Circle, CircleCheck, MailPlus, ShieldCheck, Users } from 'lucide-react';
 
 interface Props {
     resumo: { membros: number; convitesPendentes: number; papel: string | null; organizacoes: number; criadaEm: string };
@@ -33,8 +33,19 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                 </section>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard rotulo="Membros na equipe" valor={resumo.membros} icone={Users} destaque detalhe={resumo.convitesPendentes ? `${resumo.convitesPendentes} convite(s) pendente(s)` : 'Nenhum convite pendente'} />
-                    <StatCard rotulo="Seu papel" valor={<span className="text-xl">{resumo.papel ?? '—'}</span>} icone={ShieldCheck} detalhe="Nesta organização" />
+                    <StatCard
+                        rotulo="Membros na equipe"
+                        valor={resumo.membros}
+                        icone={Users}
+                        destaque
+                        detalhe={resumo.convitesPendentes ? `${resumo.convitesPendentes} convite(s) pendente(s)` : 'Nenhum convite pendente'}
+                    />
+                    <StatCard
+                        rotulo="Seu papel"
+                        valor={<span className="text-xl">{resumo.papel ?? '—'}</span>}
+                        icone={ShieldCheck}
+                        detalhe="Nesta organização"
+                    />
                     <StatCard rotulo="Suas organizações" valor={resumo.organizacoes} icone={Building2} detalhe="Troque pelo menu lateral" />
                     <StatCard rotulo="Organização criada em" valor={<span className="text-xl">{data(resumo.criadaEm)}</span>} icone={CalendarDays} />
                 </div>
@@ -54,9 +65,15 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                             {passos.map((p) => (
                                 <li key={p.id}>
                                     <Link href={p.link} className="hover:bg-accent group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm">
-                                        {p.feito ? <CircleCheck className="text-success size-5" /> : <Circle className="text-muted-foreground size-5" />}
+                                        {p.feito ? (
+                                            <CircleCheck className="text-success size-5" />
+                                        ) : (
+                                            <Circle className="text-muted-foreground size-5" />
+                                        )}
                                         <span className={cn('flex-1', p.feito && 'text-muted-foreground line-through')}>{p.titulo}</span>
-                                        {!p.feito && <ArrowRight className="text-muted-foreground size-4 opacity-0 transition group-hover:opacity-100" />}
+                                        {!p.feito && (
+                                            <ArrowRight className="text-muted-foreground size-4 opacity-0 transition group-hover:opacity-100" />
+                                        )}
                                     </Link>
                                 </li>
                             ))}
@@ -75,7 +92,12 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                             )}
                         </div>
                         {atividade.length === 0 ? (
-                            <EmptyState icon={Activity} titulo="Nada por aqui ainda" texto="As ações da equipe aparecem aqui assim que acontecerem." className="mt-4" />
+                            <EmptyState
+                                icon={Activity}
+                                titulo="Nada por aqui ainda"
+                                texto="As ações da equipe aparecem aqui assim que acontecerem."
+                                className="mt-4"
+                            />
                         ) : (
                             <ol className="mt-4 space-y-4">
                                 {atividade.map((a) => (
@@ -85,7 +107,8 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                                         </span>
                                         <div className="min-w-0 flex-1">
                                             <p>
-                                                <span className="font-medium">{a.quem}</span> <span className="text-muted-foreground">— {a.acao.toLowerCase()}</span>
+                                                <span className="font-medium">{a.quem}</span>{' '}
+                                                <span className="text-muted-foreground">— {a.acao.toLowerCase()}</span>
                                             </p>
                                             <p className="text-muted-foreground text-xs">{relativo(a.quando)}</p>
                                         </div>
@@ -103,7 +126,9 @@ export default function Painel({ resumo, passos, atividade }: Props) {
                         </span>
                         <div className="flex-1">
                             <h2 className="font-semibold">Vai trabalhar com uma equipe?</h2>
-                            <p className="text-muted-foreground text-sm">Seu espaço pessoal é só seu. Crie uma organização para convidar pessoas e definir permissões.</p>
+                            <p className="text-muted-foreground text-sm">
+                                Seu espaço pessoal é só seu. Crie uma organização para convidar pessoas e definir permissões.
+                            </p>
                         </div>
                         <Button asChild>
                             <Link href={route('organizations.create')}>Criar organização</Link>

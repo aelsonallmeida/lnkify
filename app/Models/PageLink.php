@@ -13,7 +13,7 @@ class PageLink extends Model
 
     public const TIPOS = ['link', 'whatsapp', 'email', 'telefone'];
 
-    public const ICONES = ['link', 'site', 'whatsapp', 'instagram', 'youtube', 'tiktok', 'linkedin', 'facebook', 'x', 'email', 'telefone', 'loja', 'agenda', 'musica', 'estrela', 'localizacao', 'github', 'pix'];
+    public const ICONES = ['link', 'site', 'whatsapp', 'instagram', 'youtube', 'tiktok', 'linkedin', 'facebook', 'x', 'email', 'telefone', 'loja', 'agenda', 'musica', 'estrela', 'localizacao', 'github', 'pix', 'telegram', 'kwai', 'threads', 'pinterest', 'twitch', 'discord', 'spotify', 'canal_whatsapp', 'podcast', 'curso', 'cardapio', 'presente'];
 
     protected $fillable = ['type', 'label', 'value', 'url', 'icon', 'highlight', 'active', 'position'];
 
@@ -72,8 +72,9 @@ class PageLink extends Model
         $mapa = [
             'instagram.com' => 'instagram', 'youtube.com' => 'youtube', 'youtu.be' => 'youtube', 'tiktok.com' => 'tiktok',
             'linkedin.com' => 'linkedin', 'facebook.com' => 'facebook', 'fb.com' => 'facebook', 'x.com' => 'x', 'twitter.com' => 'x',
-            'github.com' => 'github', 'spotify.com' => 'musica', 'deezer.com' => 'musica', 'wa.me' => 'whatsapp', 'whatsapp.com' => 'whatsapp',
-            'calendly.com' => 'agenda', 'maps.google.com' => 'localizacao', 'goo.gl' => 'localizacao', 'maps.app.goo.gl' => 'localizacao',
+            'github.com' => 'github', 'spotify.com' => 'spotify', 'deezer.com' => 'musica', 'wa.me' => 'whatsapp', 'whatsapp.com' => 'whatsapp',
+            'calendly.com' => 'agenda', 't.me' => 'telegram', 'telegram.me' => 'telegram', 'kwai.com' => 'kwai', 'threads.net' => 'threads',
+            'pinterest.com' => 'pinterest', 'twitch.tv' => 'twitch', 'discord.gg' => 'discord', 'discord.com' => 'discord', 'open.spotify.com' => 'spotify', 'maps.google.com' => 'localizacao', 'goo.gl' => 'localizacao', 'maps.app.goo.gl' => 'localizacao',
         ];
         foreach ($mapa as $dominio => $icone) {
             if ($host === $dominio || str_ends_with($host, '.'.$dominio)) {

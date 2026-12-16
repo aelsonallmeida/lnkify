@@ -2,6 +2,7 @@ import InputError from '@/components/input-error';
 import { ICONES, Icone, NOMES_REDES } from '@/components/lnkify-page/icones';
 import PaginaTema from '@/components/lnkify-page/pagina-tema';
 import { PageHeader } from '@/components/page-header';
+import { ModalUpgrade } from '@/components/planos/modal-upgrade';
 import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
-import type { DadosPagina, ModoPagina, TemaPagina } from '@/types';
+import type { DadosPagina, ModoPagina, PlanoInfo, SituacaoPlano, TemaPagina } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import {
     ArrowDown,
@@ -54,10 +55,14 @@ interface Props {
     pagina: DadosPagina;
     botoes: Botao[];
     temas: TemaPagina[];
-    plano: { chave: string; nome: string; pago: boolean };
+    plano: SituacaoPlano;
+    planos: PlanoInfo[];
+    estatisticas: { dia: string; visitas: number; cliques: number }[] | null;
     redes: string[];
     icones: string[];
-    pode: { editar: boolean; publicar: boolean };
+    pode: { editar: boolean; publicar: boolean; pagar: boolean };
+    pagamentoDisponivel: boolean;
+    abaInicial: 'conteudo' | 'aparencia';
 }
 
 const TIPOS = [
@@ -70,13 +75,98 @@ const TIPOS = [
 const PLACEHOLDER_REDE: Record<string, string> = {
     instagram: '@seuusuario',
     whatsapp: '(11) 91234-5678',
+    canal_whatsapp: 'https://whatsapp.com/channel/...',
     tiktok: '@seuusuario',
     youtube: '@seucanal',
-    linkedin: 'seu-perfil',
+    telegram: '@seucanal',
+    kwai: 'https://kwai.com/...',
+    threads: '@seuusuario',
     facebook: 'suapagina',
     x: '@seuusuario',
+    linkedin: 'seu-perfil',
+    pinterest: 'seuusuario',
+    twitch: 'seucanal',
+    discord: 'https://discord.gg/...',
+    spotify: 'https://open.spotify.com/...',
+    site: 'https://seusite.com.br',
     email: 'voce@email.com',
 };
+
+function Grafico({ estatisticas, abrirPlanos }: { estatisticas: Props['estatisticas']; abrirPlanos: () => void }) {
+    const [dias, setDias] = useState(30);
+    if (!estatisticas) {
+        return (
+            <button
+                type="button"
+                onClick={abrirPlanos}
+                className="surface hover:border-primary/40 mt-4 flex w-full items-center gap-4 p-4 text-left transition"
+            >
+                <span className="bg-brand flex size-10 shrink-0 items-center justify-center rounded-xl text-white">
+                    <Lock className="size-5" />
+                </span>
+                <span className="flex-1">
+                    <strong className="block text-sm">Estatísticas por dia</strong>
+                    <span className="text-muted-foreground text-sm">Veja o gráfico de visitas e cliques dos últimos 90 dias no plano Pro.</span>
+                </span>
+                <Crown className="text-primary size-5" />
+            </button>
+        );
+    }
+    const serie = estatisticas.slice(-dias);
+    const max = Math.max(1, ...serie.map((d) => Math.max(d.visitas, d.cliques)));
+    const tot = serie.reduce((a, d) => ({ v: a.v + d.visitas, c: a.c + d.cliques }), { v: 0, c: 0 });
+    return (
+        <section className="surface mt-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 className="font-semibold">Visitas e cliques por dia</h2>
+                    <p className="text-muted-foreground text-sm">
+                        {tot.v.toLocaleString('pt-BR')} visitas · {tot.c.toLocaleString('pt-BR')} cliques · taxa de clique{' '}
+                        {tot.v ? Math.round((tot.c / tot.v) * 100) : 0}%
+                    </p>
+                </div>
+                <div className="bg-muted inline-flex rounded-full p-1 text-xs font-medium">
+                    {[7, 30, 90].map((n) => (
+                        <button
+                            key={n}
+                            type="button"
+                            onClick={() => setDias(n)}
+                            className={cn('rounded-full px-3 py-1', dias === n ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+                        >
+                            {n} dias
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div className="mt-5 flex h-36 items-end gap-[3px]" role="img" aria-label="Gráfico de visitas e cliques por dia">
+                {serie.map((d) => (
+                    <div
+                        key={d.dia}
+                        className="group relative flex h-full flex-1 items-end gap-px"
+                        title={`${d.dia.split('-').reverse().join('/')}: ${d.visitas} visitas, ${d.cliques} cliques`}
+                    >
+                        <div
+                            className="bg-primary/80 w-full rounded-t-sm"
+                            style={{ height: `${(d.visitas / max) * 100}%`, minHeight: d.visitas ? 2 : 0 }}
+                        />
+                        <div
+                            className="w-full rounded-t-sm bg-fuchsia-500/80"
+                            style={{ height: `${(d.cliques / max) * 100}%`, minHeight: d.cliques ? 2 : 0 }}
+                        />
+                    </div>
+                ))}
+            </div>
+            <div className="text-muted-foreground mt-2 flex items-center gap-4 text-xs">
+                <span className="flex items-center gap-1.5">
+                    <span className="bg-primary size-2.5 rounded-sm" /> Visitas
+                </span>
+                <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-sm bg-fuchsia-500" /> Cliques
+                </span>
+            </div>
+        </section>
+    );
+}
 
 function MiniTema({ tema, modo }: { tema: TemaPagina; modo: 'claro' | 'escuro' }) {
     const p = modo === 'escuro' ? tema.escuro : tema.claro;
@@ -98,7 +188,19 @@ function MiniTema({ tema, modo }: { tema: TemaPagina; modo: 'claro' | 'escuro' }
     );
 }
 
-export default function EditorPagina({ pagina, botoes, temas, plano, redes, icones, pode }: Props) {
+export default function EditorPagina({
+    pagina,
+    botoes,
+    temas,
+    plano,
+    planos,
+    estatisticas,
+    redes,
+    icones,
+    pode,
+    pagamentoDisponivel,
+    abaInicial,
+}: Props) {
     const form = useForm({
         title: pagina.title,
         subtitle: pagina.subtitle ?? '',
@@ -110,7 +212,9 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
         published: pagina.published,
     });
 
-    const [aba, setAba] = useState<'conteudo' | 'aparencia'>('conteudo');
+    const [aba, setAba] = useState<'conteudo' | 'aparencia'>(abaInicial);
+    const [upgrade, setUpgrade] = useState(false);
+    const temasPro = plano.recursos.includes('temas_pro');
     const [modoPrevia, setModoPrevia] = useState<'claro' | 'escuro'>(pagina.mode === 'escuro' ? 'escuro' : 'claro');
     const [previaCelular, setPreviaCelular] = useState(false);
     const [copiado, setCopiado] = useState(false);
@@ -119,7 +223,7 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
     const fotoRef = useRef<HTMLInputElement>(null);
 
     const temaAtual = temas.find((t) => t.chave === form.data.theme) ?? temas[0];
-    const temaBloqueado = temaAtual.plano === 'pro' && !plano.pago;
+    const temaBloqueado = temaAtual.plano === 'pro' && !temasPro;
     const enderecoBase = pagina.url.replace(/[^/]+$/, '');
 
     useEffect(() => {
@@ -154,6 +258,10 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
 
     const salvar = (e?: React.FormEvent) => {
         e?.preventDefault();
+        if (temaBloqueado) {
+            setUpgrade(true); // experimentou um tema pago: na hora de aplicar, sugere o plano
+            return;
+        }
         form.patch(route('studio.page.update'), { preserveScroll: true });
     };
 
@@ -201,7 +309,7 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
             botoes={ativos.map((b) => ({ id: b.id, label: b.label, icon: b.icon, highlight: b.highlight }))}
             redes={redesPrevia}
             marcaLnkify={pagina.marcaLnkify}
-            verificado={!pagina.marcaLnkify}
+            verificado={pagina.verificado}
         />
     );
 
@@ -275,6 +383,8 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
                     <StatCard rotulo="Cliques" valor={totalCliques.toLocaleString('pt-BR')} icone={MousePointerClick} />
                     <StatCard rotulo="Botões no ar" valor={ativos.length} icone={Smartphone} />
                 </div>
+
+                <Grafico estatisticas={estatisticas} abrirPlanos={() => setUpgrade(true)} />
 
                 <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
                     <div className="min-w-0">
@@ -593,14 +703,16 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
                                             <h2 className="font-semibold">Tema</h2>
                                             <p className="text-muted-foreground text-sm">
                                                 Seu plano: <strong>{plano.nome}</strong>.{' '}
-                                                {plano.pago ? 'Todos os temas liberados.' : 'Temas Pro ficam liberados nos planos pagos.'}
+                                                {temasPro
+                                                    ? 'Todos os temas liberados.'
+                                                    : 'Experimente qualquer tema — os Pro são liberados nos planos pagos.'}
                                             </p>
                                         </div>
                                         {seletorModoPrevia}
                                     </div>
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                                         {temas.map((t) => {
-                                            const bloqueado = t.plano === 'pro' && !plano.pago;
+                                            const bloqueado = t.plano === 'pro' && !temasPro;
                                             const ativo = form.data.theme === t.chave;
                                             return (
                                                 <button
@@ -637,10 +749,15 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
                                     {temaBloqueado && (
                                         <div className="border-primary/30 bg-accent flex items-start gap-3 rounded-xl border p-4 text-sm">
                                             <Crown className="text-primary mt-0.5 size-5 shrink-0" />
-                                            <p>
-                                                <strong>{temaAtual.nome}</strong> é um tema Pro. Você pode ver a prévia à vontade, mas para usar na
-                                                sua página é preciso um plano pago.
-                                            </p>
+                                            <div className="flex-1">
+                                                <p>
+                                                    <strong>{temaAtual.nome}</strong> é um tema Pro. Veja a prévia à vontade — para aplicar na sua
+                                                    página, assine a partir do plano Start.
+                                                </p>
+                                                <Button size="sm" className="bg-brand mt-3 border-0 text-white" onClick={() => setUpgrade(true)}>
+                                                    <Crown className="size-4" /> Ver planos
+                                                </Button>
+                                            </div>
                                         </div>
                                     )}
                                     <InputError message={form.errors.theme} />
@@ -700,6 +817,16 @@ export default function EditorPagina({ pagina, botoes, temas, plano, redes, icon
             )}
 
             <DialogoBotao editando={editando} icones={icones} fechar={() => setEditando(null)} />
+            <ModalUpgrade
+                aberto={upgrade}
+                fechar={() => setUpgrade(false)}
+                planos={planos}
+                recomendado="start"
+                titulo={`Gostou do tema ${temaAtual.nome}?`}
+                texto="Ele faz parte dos planos pagos. Assine e ele é aplicado na sua página na hora — ou volte e escolha um tema grátis."
+                podePagar={pode.pagar}
+                pagamentoDisponivel={pagamentoDisponivel}
+            />
         </AppLayout>
     );
 }

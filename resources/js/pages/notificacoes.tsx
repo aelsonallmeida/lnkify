@@ -17,7 +17,13 @@ export default function Notificacoes({ notificacoes }: { notificacoes: Paginado<
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-8">
                 <PageHeader
                     titulo="Notificações"
-                    acoes={temNaoLidas && <Button variant="outline" onClick={() => router.post(route('notifications.readAll'), {}, { preserveScroll: true })}><CheckCheck className="size-4" /> Marcar todas como lidas</Button>}
+                    acoes={
+                        temNaoLidas && (
+                            <Button variant="outline" onClick={() => router.post(route('notifications.readAll'), {}, { preserveScroll: true })}>
+                                <CheckCheck className="size-4" /> Marcar todas como lidas
+                            </Button>
+                        )
+                    }
                 />
                 {notificacoes.data.length === 0 ? (
                     <EmptyState icon={BellOff} titulo="Nenhuma notificação" texto="Avisos sobre sua conta e sua equipe aparecem aqui." />
@@ -25,7 +31,11 @@ export default function Notificacoes({ notificacoes }: { notificacoes: Paginado<
                     <ul className="surface divide-y overflow-hidden">
                         {notificacoes.data.map((n) => (
                             <li key={n.id}>
-                                <button type="button" onClick={() => router.post(route('notifications.read', n.id), {}, { preserveScroll: true })} className={cn('hover:bg-accent flex w-full gap-4 px-5 py-4 text-left', !n.lida && 'bg-accent/40')}>
+                                <button
+                                    type="button"
+                                    onClick={() => router.post(route('notifications.read', n.id), {}, { preserveScroll: true })}
+                                    className={cn('hover:bg-accent flex w-full gap-4 px-5 py-4 text-left', !n.lida && 'bg-accent/40')}
+                                >
                                     <span className={cn('mt-2 size-2 shrink-0 rounded-full', n.lida ? 'bg-border' : 'bg-primary')} />
                                     <span className="flex-1">
                                         <span className="block font-medium">{n.dados.titulo}</span>

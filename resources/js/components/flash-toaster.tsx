@@ -28,9 +28,18 @@ export function FlashToaster() {
                     role={a.tipo === 'erro' ? 'alert' : 'status'}
                     className="surface animate-in slide-in-from-bottom-2 fade-in pointer-events-auto flex items-start gap-3 p-4 text-sm"
                 >
-                    {a.tipo === 'sucesso' ? <CircleCheck className="text-success mt-0.5 size-5 shrink-0" /> : <TriangleAlert className="text-destructive mt-0.5 size-5 shrink-0" />}
+                    {a.tipo === 'sucesso' ? (
+                        <CircleCheck className="text-success mt-0.5 size-5 shrink-0" />
+                    ) : (
+                        <TriangleAlert className="text-destructive mt-0.5 size-5 shrink-0" />
+                    )}
                     <p className="flex-1 leading-relaxed">{a.texto}</p>
-                    <button type="button" aria-label="Fechar aviso" className="text-muted-foreground hover:text-foreground" onClick={() => setAvisos((x) => x.filter((y) => y.id !== a.id))}>
+                    <button
+                        type="button"
+                        aria-label="Fechar aviso"
+                        className="text-muted-foreground hover:text-foreground"
+                        onClick={() => setAvisos((x) => x.filter((y) => y.id !== a.id))}
+                    >
                         <X className="size-4" />
                     </button>
                 </div>
