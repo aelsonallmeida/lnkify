@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\CampanhaController;
 use App\Http\Controllers\Admin\ConfiguracoesController;
+use App\Http\Controllers\Admin\ImpersonacaoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Organizacao\AuditController;
@@ -64,7 +65,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     /* Assinatura (planos e pagamento) */
     Route::get('assinatura', [AssinaturaController::class, 'index'])->name('billing.index');
-    Route::post('assinatura/pagar', [AssinaturaController::class, 'checkout'])->middleware('throttle:10,1')->name('billing.checkout');
+    Route::post('voltar-ao-admin', [ImpersonacaoController::class, 'sair'])->name('impersonate.stop');
+    Route::post('assinatura/pagar', [AssinaturaController::class, 'checkout'])->middleware(['throttle:10,1', 'nao_impersonando'])->name('billing.checkout');
     Route::get('assinatura/retorno/{payment}', [AssinaturaController::class, 'retorno'])->name('assinatura.retorno');
     Route::post('assinatura/pagamentos/{payment}/verificar', [AssinaturaController::class, 'verificar'])->middleware('throttle:20,1')->name('billing.verify');
 
@@ -94,6 +96,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('usuarios', [AdminController::class, 'users'])->name('users');
         Route::post('usuarios/{user}/suspender', [AdminController::class, 'suspend'])->name('users.suspend');
         Route::post('usuarios/{user}/reativar', [AdminController::class, 'reactivate'])->name('users.reactivate');
+        Route::post('usuarios/{user}/confirmar-email', [AdminController::class, 'verifyEmail'])->name('users.verify');
+        Route::post('usuarios/{user}/entrar-como', [ImpersonacaoController::class, 'entrar'])->middleware('throttle:20,1')->name('users.impersonate');
         Route::get('auditoria', [AdminController::class, 'audit'])->name('audit');
         Route::get('organizacoes', [AdminController::class, 'organizations'])->name('organizations');
         Route::post('organizacoes/{organization}/plano', [AdminController::class, 'changePlan'])->name('organizations.plan');

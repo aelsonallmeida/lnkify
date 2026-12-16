@@ -18,12 +18,18 @@ class AuthAuditSubscriber
 {
     public function onLogin(Login $e): void
     {
+        if (session()->has('impersonador_id')) {
+            return; // "entrar como cliente" fica registrado como ação do admin, não como login do cliente
+        }
         $e->user->forceFill(['last_login_at' => now(), 'last_login_ip' => request()->ip()])->saveQuietly();
         Audit::log('auth.login', $e->user, ['lembrar' => $e->remember], $e->user->current_organization_id, $e->user->id);
     }
 
     public function onLogout(Logout $e): void
     {
+        if (session()->has('impersonador_id')) {
+            session()->forget('impersonador_id');
+        }
         if ($e->user) {
             Audit::log('auth.logout', $e->user, [], $e->user->current_organization_id, $e->user->id);
         }

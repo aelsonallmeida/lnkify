@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
                     'email_verified_at' => $user->email_verified_at, 'is_super_admin' => $user->is_super_admin,
                     'created_at' => $user->created_at, 'updated_at' => $user->updated_at,
                 ] : null,
+                'impersonando' => $user && $request->session()->has('impersonador_id'),
             ],
             'organizacao' => $user && $org ? [
                 'atual' => $org->only('id', 'name', 'slug', 'personal', 'plan'),

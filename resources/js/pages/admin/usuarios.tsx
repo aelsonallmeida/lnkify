@@ -11,7 +11,7 @@ import AppLayout from '@/layouts/app-layout';
 import { data, relativo } from '@/lib/formatar';
 import { type Paginado } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { Eye, MailCheck, Search } from 'lucide-react';
 import { useState } from 'react';
 
 type U = {
@@ -106,7 +106,30 @@ export default function Usuarios({ usuarios, filtros }: { usuarios: Paginado<U>;
                                         <td className="px-4 py-3 tabular-nums">{u.organizacoes}</td>
                                         <td className="text-muted-foreground px-4 py-3">{relativo(u.ultimoLogin)}</td>
                                         <td className="text-muted-foreground px-4 py-3">{data(u.criadoEm)}</td>
-                                        <td className="px-4 py-3 text-right">
+                                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                                            {!u.verificado && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    className="mr-2"
+                                                    onClick={() => router.post(route('admin.users.verify', u.id), {}, { preserveScroll: true })}
+                                                >
+                                                    <MailCheck className="size-4" /> Confirmar e-mail
+                                                </Button>
+                                            )}
+                                            {!u.superAdmin && !u.suspenso && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="mr-2"
+                                                    onClick={() =>
+                                                        confirm(`Entrar no painel como ${u.name}? Fica registrado na auditoria.`) &&
+                                                        router.post(route('admin.users.impersonate', u.id))
+                                                    }
+                                                >
+                                                    <Eye className="size-4" /> Entrar como
+                                                </Button>
+                                            )}
                                             {!u.superAdmin &&
                                                 (u.suspenso ? (
                                                     <Button size="sm" variant="outline" onClick={() => setAlvo({ u, acao: 'reativar' })}>

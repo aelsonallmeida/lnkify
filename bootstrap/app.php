@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BloquearNaImpersonacao;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SubstituteBindings::class, SetCurrentOrganization::class);
         $middleware->alias([
             'permissao' => RequirePermission::class,
+            'nao_impersonando' => BloquearNaImpersonacao::class,
             'superadmin' => EnsureSuperAdmin::class,
         ]);
     })

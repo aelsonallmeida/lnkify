@@ -134,4 +134,15 @@ class AdminController extends Controller
 
         return back()->with('sucesso', "Plano de {$organization->name} alterado para ".Planos::nome($dados['plano']).'.');
     }
+
+    /** Confirma o e-mail de um usuário manualmente (ex.: testes no XAMPP ou cliente sem acesso ao e-mail). */
+    public function verifyEmail(User $user): RedirectResponse
+    {
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+            Audit::log('admin.email_verified', $user, ['email' => $user->email], null);
+        }
+
+        return back()->with('sucesso', "E-mail de {$user->name} confirmado.");
+    }
 }

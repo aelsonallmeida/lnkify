@@ -2,6 +2,7 @@ import { LucideIcon } from 'lucide-react';
 
 export interface Auth {
     user: User;
+    impersonando?: boolean;
 }
 
 export interface BreadcrumbItem {
